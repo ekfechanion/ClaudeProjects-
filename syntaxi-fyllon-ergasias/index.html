@@ -1080,6 +1080,30 @@ kbd {
 .draw-swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-strong); padding: 0; cursor: pointer; }
 .draw-swatch[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
 .draw-swatch.is-none { background: linear-gradient(135deg, #FFFFFF 44%, #DC2626 44%, #DC2626 56%, #FFFFFF 56%); }
+.ph-lib { width: 268px; flex: none; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px; min-height: 0; }
+.ph-lib-head { display: flex; flex-direction: column; gap: 6px; }
+.ph-search { height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font: inherit; font-size: 13px; background: var(--surface); color: var(--text); }
+.ph-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.ph-tab { border: 1px solid var(--border); background: var(--surface-2, #F1F5F9); color: var(--text); border-radius: var(--radius-pill); padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.ph-tab[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.ph-lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-y: auto; min-height: 0; flex: 1; align-content: start; scrollbar-width: thin; }
+.ph-lib-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: #fff; cursor: pointer; color: #1E293B; }
+.ph-lib-item:hover { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-ring); }
+.ph-lib-item svg { width: 100%; height: 54px; }
+.ph-script { min-width: 30px; font-size: 14px; font-weight: 600; }
+.ph-num { width: 64px; height: 30px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font: inherit; font-size: 13px; background: var(--surface); color: var(--text); }
+.ph-lib-name { font-size: 10px; line-height: 1.15; text-align: center; color: var(--text-2, #475569); max-height: 2.3em; overflow: hidden; }
+.ph-lib-head { position: relative; }
+@media (max-width: 1150px) { .ph-lib { width: 196px; } .ph-lib-grid { grid-template-columns: repeat(2, 1fr); } }
+.draw-modal { max-width: min(1320px, 96vw); }
+.draw-modal .draw-main { align-items: stretch; }
+.draw-modal .draw-stage { flex: 1 1 auto; }
+.draw-modal .draw-tools { align-self: flex-start; grid-template-columns: repeat(4, auto); }
+.draw-modal .draw-stage { max-width: 640px; }
+.draw-modal .ph-lib { align-self: stretch; max-height: 640px; }
+.draw-modal .ph-lib-grid { max-height: 520px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.draw-modal .ph-lib { box-sizing: border-box; padding: 8px; }
+.draw-modal .ph-lib-item { min-width: 0; }
 @media (max-width: 700px) { .draw-main { flex-direction: column; } .draw-tools { flex-direction: row; flex-wrap: wrap; } .draw-tools-sep { width: 1px; height: auto; align-self: stretch; } }
 .doc-content .wf-qr-row { display: flex; flex-wrap: wrap; gap: 2mm 6mm; margin: 1.5mm 0 3mm; break-inside: avoid; }
 .doc-content .wf-qr { display: inline-flex; flex-direction: column; align-items: center; gap: 1mm; max-width: 36mm; }
@@ -1884,6 +1908,16 @@ const Util = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const ICONS = {
+    'clip-copy': ['M8 8h11v13H8z', 'M5 16H4V3h11v1'],
+    'clip-paste': ['M9 4h6v3H9z', 'M8 5.5H5V21h14V5.5h-3', 'M9 12h6', 'M9 16h4'],
+    'draw-arc': ['M4 18a8.5 8.5 0 0 1 16 0', 'M4 18h.01', 'M20 18h.01'],
+    'draw-curve': ['M3 18c3-9 7-12 9-6s6 3 9-6', 'M3 18h.01', 'M12 12h.01', 'M21 6h.01'],
+    'flip-h2': ['M12 3v18', 'M9 7L4 12l5 5', 'M15 7l5 5-5 5'],
+    'flip-v2': ['M3 12h18', 'M7 9l5-5 5 5', 'M7 15l5 5 5-5'],
+    'z-back': ['M4 4h11v11H4z', 'M17 9h3v11H9v-3', 'M9.5 6.5v6', 'M7 10l2.5 2.5L12 10'],
+    'z-backward': ['M4 4h12v12H4z', 'M18 8h2v12H8v-2', 'M10 7v5', 'M7.5 9.5L10 12l2.5-2.5'],
+    'z-forward': ['M8 8h12v12H8z', 'M4 4h10v2', 'M4 4v10h2', 'M14 17v-5', 'M11.5 14.5L14 12l2.5 2.5'],
+    'z-front': ['M9 9h11v11H9z', 'M4 4h11v3', 'M4 4v11h3', 'M14.5 17.5v-6', 'M12 14l2.5-2.5L17 14'],
     bold: ['M7 5h6a3.5 3.5 0 0 1 0 7H7z', 'M7 12h7a3.5 3.5 0 0 1 0 7H7z'],
     italic: ['M10 5h8', 'M6 19h8', 'M14 5l-4 14'],
     underline: ['M7 4v7a5 5 0 0 0 10 0V4', 'M5 20h14'],
@@ -2784,7 +2818,7 @@ const Sanitizer = (() => {
    * @returns {boolean}
    */
   function validDrawJson(json) {
-    if (json.length > 100000) return false;
+    if (json.length > 250000) return false;
     try {
       const data = JSON.parse(json);
       return !!data && typeof data === 'object' && Array.isArray(data.shapes) && data.shapes.length <= 300;
@@ -11747,6 +11781,180 @@ const GraphEngine = (() => {
   return { fit, polyfit, linearFit, gaussSolve, renderImage, open, REGRESSIONS, compileExpression, functionSeries };
 })();
 
+const GEO = (() => {
+  const poly = (n, r, rot, inner) => {
+    const pts = [], k = inner ? n * 2 : n;
+    for (let i = 0; i < k; i++) {
+      const a = (rot === undefined ? -90 : rot) * Math.PI / 180 + i * 2 * Math.PI / k, rr = inner && i % 2 ? inner : r;
+      pts.push([50 + rr * Math.cos(a), 50 + rr * Math.sin(a)]);
+    }
+    return pts;
+  };
+  const quad = (p0, c, p1, n = 8) => { const out = []; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]); } return out; };
+  const round = r => [[r, 0], [100 - r, 0], ...quad([100 - r, 0], [100, 0], [100, r]), [100, 100 - r], ...quad([100, 100 - r], [100, 100], [100 - r, 100]), [r, 100], ...quad([r, 100], [0, 100], [0, 100 - r]), [0, r], ...quad([0, r], [0, 0], [r, 0])];
+  const callout = [[8, 0], [92, 0], ...quad([92, 0], [100, 0], [100, 8]), [100, 62], ...quad([100, 62], [100, 70], [92, 70]), [40, 70], [18, 100], [24, 70], [8, 70], ...quad([8, 70], [0, 70], [0, 62]), [0, 8], ...quad([0, 8], [0, 0], [8, 0])];
+  return {
+    roundrect: { name: 'Στρογγυλεμένο ορθογώνιο', pts: round(12) },
+    rtriangle: { name: 'Ορθογώνιο τρίγωνο', pts: [[0, 0], [0, 100], [100, 100]] },
+    rhombus: { name: 'Ρόμβος', pts: [[50, 0], [100, 50], [50, 100], [0, 50]] },
+    pentagon: { name: 'Πεντάγωνο', pts: poly(5, 50) },
+    hexagon: { name: 'Εξάγωνο', pts: poly(6, 50, 0) },
+    star: { name: 'Αστέρι', pts: poly(5, 50, -90, 20) },
+    trapezoid: { name: 'Τραπέζιο', pts: [[22, 0], [78, 0], [100, 100], [0, 100]] },
+    parallelogram: { name: 'Παραλληλόγραμμο', pts: [[25, 0], [100, 0], [75, 100], [0, 100]] },
+    blockarrow: { name: 'Βέλος (σχήμα)', pts: [[0, 30], [62, 30], [62, 0], [100, 50], [62, 100], [62, 70], [0, 70]] },
+    callout: { name: 'Συννεφάκι', pts: callout }
+  };
+})();
+
+
+const SCI_LIB = (() => {
+  const E = {};
+  function poly(n, r, rot, inner) {
+    var pts = [], k = inner ? n * 2 : n;
+    for (var i = 0; i < k; i++) {
+      var a = (rot || -90) * Math.PI / 180 + i * 2 * Math.PI / k, rr = inner && i % 2 ? inner : r;
+      pts.push((50 + rr * Math.cos(a)).toFixed(2) + ',' + (50 + rr * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  function hatch(x1, x2, y, down) { var s = ''; for (var x = x1; x <= x2; x += 8) s += 'M' + x + ' ' + y + ' l-6 ' + (down ? 7 : -7) + ' '; return '<path d="' + s + '" stroke-width="1.5"/>'; }
+  function dna() {
+    var a = 'M', b = 'M', rungs = '';
+    for (var i = 0; i <= 60; i++) {
+      var y = 4 + i * 1.53, t = i / 60 * Math.PI * 3.2, xa = 50 + 24 * Math.sin(t), xb = 50 - 24 * Math.sin(t);
+      a += xa.toFixed(1) + ' ' + y.toFixed(1) + ' L'; b += xb.toFixed(1) + ' ' + y.toFixed(1) + ' L';
+      if (i % 4 === 2) rungs += '<line x1="' + xa.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + xb.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="2" stroke="' + (i % 8 === 2 ? '#ffb300' : '#00ff88') + '"/>';
+    }
+    return rungs + '<path d="' + a.slice(0, -2) + '" stroke-width="3.5"/><path d="' + b.slice(0, -2) + '" stroke-width="3.5" stroke="#7b2fff"/>';
+  }
+  function wire(x1, x2) { return '<path d="M5 50 H' + x1 + ' M' + x2 + ' 50 H95"/>'; }
+  var L = E.SCI = [
+    /* ---- Φυσική ---- */
+    { id: 'cart', cat: 'phys', name: 'Αμαξίδιο', svg: '<rect x="8" y="34" width="84" height="30" rx="3" class="f"/><circle cx="27" cy="74" r="10" class="f"/><circle cx="73" cy="74" r="10" class="f"/><circle cx="27" cy="74" r="2.5" class="s"/><circle cx="73" cy="74" r="2.5" class="s"/>' },
+    { id: 'incline', cat: 'phys', name: 'Κεκλιμένο επίπεδο', svg: '<polygon points="5,88 95,88 95,30" class="f"/><path d="M25 88 A20 20 0 0 0 21.6 77" /><text x="28" y="84" font-size="9">θ</text>' },
+    { id: 'surface', cat: 'phys', name: 'Οριζόντιο δάπεδο', svg: '<path d="M5 55 H95" stroke-width="3"/>' + hatch(14, 95, 55, true) },
+    { id: 'block', cat: 'phys', name: 'Σώμα (μάζα)', svg: '<rect x="20" y="30" width="60" height="45" rx="2" class="f"/><text x="50" y="60" font-size="20" text-anchor="middle">m</text>' },
+    { id: 'pulley', cat: 'phys', name: 'Τροχαλία', svg: '<path d="M30 6 H70" stroke-width="3"/>' + hatch(36, 70, 6, false) + '<path d="M50 6 V18"/><circle cx="50" cy="36" r="18" class="f"/><circle cx="50" cy="36" r="3" class="s"/><path d="M32 36 V95 M68 36 V78"/><rect x="60" y="78" width="16" height="16" class="f"/>' },
+    { id: 'spring', cat: 'phys', name: 'Ελατήριο', svg: '<path d="M5 50 H15 L20 35 L30 65 L40 35 L50 65 L60 35 L70 65 L80 35 L85 50 H95" stroke-linejoin="round"/>' },
+    { id: 'vspring', cat: 'phys', name: 'Ελατήριο με σώμα', svg: '<path d="M25 5 H75" stroke-width="3"/>' + hatch(31, 75, 5, false) + '<path d="M50 5 V14 L38 19 L62 27 L38 35 L62 43 L38 51 L62 59 L50 63 V68" stroke-linejoin="round"/><rect x="36" y="68" width="28" height="24" class="f"/><text x="50" y="85" font-size="13" text-anchor="middle">m</text>' },
+    { id: 'pendulum', cat: 'phys', name: 'Εκκρεμές', svg: '<path d="M22 6 H78" stroke-width="3"/>' + hatch(28, 78, 6, false) + '<path d="M50 6 V86" stroke-dasharray="3 3" stroke-width="1.2"/><path d="M50 6 L72 72"/><circle cx="74" cy="77" r="8" class="f"/><path d="M50 26 A20 20 0 0 0 56.3 25" /><text x="52" y="38" font-size="8">φ</text>' },
+    { id: 'person', cat: 'phys', name: 'Ανθρωπάκι (στάση)', svg: '<circle cx="50" cy="14" r="9" class="f"/><path d="M50 23 V60 M50 34 L32 50 M50 34 L68 50 M50 60 L37 92 M50 60 L63 92" stroke-linecap="round"/>' },
+    { id: 'runner', cat: 'phys', name: 'Ανθρωπάκι (κίνηση)', svg: '<circle cx="58" cy="13" r="8" class="f"/><path d="M56 22 L48 55 M53 32 L68 41 L74 31 M53 32 L39 37 L33 48 M48 55 L62 69 L58 90 M48 55 L36 68 L22 70" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { id: 'force', cat: 'phys', name: 'Διάνυσμα δύναμης', svg: '<path d="M8 50 H84" stroke-width="3.5"/><polygon points="82,41 98,50 82,59" class="s"/><text x="44" y="40" font-size="16" font-style="italic">F</text>' },
+    { id: 'wheel', cat: 'phys', name: 'Τροχός', svg: '<circle cx="50" cy="50" r="40" class="f"/><circle cx="50" cy="50" r="5" class="s"/><path d="M50 10 V90 M10 50 H90 M21.7 21.7 L78.3 78.3 M78.3 21.7 L21.7 78.3" stroke-width="1.5"/>' },
+    { id: 'battery', cat: 'phys', name: 'Μπαταρία (1 στοιχείο)', svg: wire(44, 56) + '<path d="M44 28 V72" stroke-width="3"/><path d="M56 38 V62" stroke-width="7"/><text x="32" y="28" font-size="12">+</text><text x="62" y="32" font-size="14">−</text>' },
+    { id: 'battery2', cat: 'phys', name: 'Μπαταρία (2 στοιχεία)', svg: '<path d="M5 50 H28 M72 50 H95"/><path d="M28 30 V70 M58 30 V70" stroke-width="3"/><path d="M38 39 V61 M72 39 V61" stroke-width="7"/><path d="M38 50 H58" stroke-dasharray="3 3"/><text x="18" y="28" font-size="11">+</text><text x="76" y="32" font-size="13">−</text>' },
+    { id: 'lamp', cat: 'phys', name: 'Λαμπτήρας', svg: wire(32, 68) + '<circle cx="50" cy="50" r="18" class="f"/><path d="M37.3 37.3 L62.7 62.7 M62.7 37.3 L37.3 62.7"/>' },
+    { id: 'resistor', cat: 'phys', name: 'Αντίσταση (IEC)', svg: wire(28, 72) + '<rect x="28" y="40" width="44" height="20" class="f"/>' },
+    { id: 'rheostat', cat: 'phys', name: 'Ροοστάτης', svg: wire(28, 72) + '<rect x="28" y="40" width="44" height="20" class="f"/><path d="M24 72 L78 26" stroke-width="2"/><polygon points="72,24 82,22 78,32" class="s"/>' },
+    { id: 'capacitor', cat: 'phys', name: 'Πυκνωτής', svg: wire(45, 55) + '<path d="M45 28 V72 M55 28 V72" stroke-width="3.5"/>' },
+    { id: 'switch_open', cat: 'phys', name: 'Διακόπτης (ανοιχτός)', svg: wire(30, 70) + '<circle cx="32" cy="50" r="2.5" class="s"/><circle cx="68" cy="50" r="2.5" class="s"/><path d="M32 50 L64 30"/>' },
+    { id: 'switch_closed', cat: 'phys', name: 'Διακόπτης (κλειστός)', svg: wire(30, 70) + '<circle cx="32" cy="50" r="2.5" class="s"/><circle cx="68" cy="50" r="2.5" class="s"/><path d="M32 50 L68 49"/>' },
+    { id: 'voltmeter', cat: 'phys', name: 'Βολτόμετρο', svg: wire(32, 68) + '<circle cx="50" cy="50" r="18" class="f"/><text x="50" y="57" font-size="20" text-anchor="middle">V</text>' },
+    { id: 'ammeter', cat: 'phys', name: 'Αμπερόμετρο', svg: wire(32, 68) + '<circle cx="50" cy="50" r="18" class="f"/><text x="50" y="57" font-size="20" text-anchor="middle">A</text>' },
+    { id: 'galvanometer', cat: 'phys', name: 'Γαλβανόμετρο', svg: wire(32, 68) + '<circle cx="50" cy="50" r="18" class="f"/><text x="50" y="57" font-size="20" text-anchor="middle">G</text>' },
+    { id: 'diode', cat: 'phys', name: 'Δίοδος', svg: wire(38, 62) + '<polygon points="38,34 38,66 62,50" class="f"/><path d="M62 32 V68" stroke-width="3"/>' },
+    { id: 'led', cat: 'phys', name: 'LED', svg: wire(38, 62) + '<polygon points="38,34 38,66 62,50" class="f"/><path d="M62 32 V68" stroke-width="3"/><path d="M52 28 L62 14 M60 32 L70 18" stroke-width="1.8"/><path d="M57 14 H62 V19 M65 18 H70 V23" stroke-width="1.8"/>' },
+    { id: 'ground', cat: 'phys', name: 'Γείωση', svg: '<path d="M50 10 V50 M28 50 H72 M36 60 H64 M44 70 H56" stroke-width="3"/>' },
+    { id: 'acsource', cat: 'phys', name: 'Πηγή AC', svg: wire(32, 68) + '<circle cx="50" cy="50" r="18" class="f"/><path d="M38 50 Q44 38 50 50 T62 50"/>' },
+    { id: 'lightsrc', cat: 'phys', name: 'Πηγή φωτός', svg: '<circle cx="18" cy="50" r="11" class="f"/><path d="M33 50 H95 M31 42 L95 18 M31 58 L95 82"/><polygon points="88,45 97,50 88,55" class="s"/>' },
+    { id: 'lens_convex', cat: 'phys', name: 'Συγκλίνων φακός', svg: '<path d="M5 50 H95" stroke-dasharray="4 3" stroke-width="1.2"/><path d="M50 8 Q72 50 50 92 Q28 50 50 8 Z" class="f"/>' },
+    { id: 'lens_concave', cat: 'phys', name: 'Αποκλίνων φακός', svg: '<path d="M5 50 H95" stroke-dasharray="4 3" stroke-width="1.2"/><path d="M38 8 H62 Q50 50 62 92 H38 Q50 50 38 8 Z" class="f"/>' },
+    { id: 'mirror', cat: 'phys', name: 'Επίπεδο κάτοπτρο', svg: '<path d="M46 8 V92" stroke-width="4"/><path d="M48 12 l8 -6 M48 22 l8 -6 M48 32 l8 -6 M48 42 l8 -6 M48 52 l8 -6 M48 62 l8 -6 M48 72 l8 -6 M48 82 l8 -6 M48 92 l8 -6" stroke-width="1.4"/>' },
+    { id: 'mirror_concave', cat: 'phys', name: 'Κοίλο κάτοπτρο', svg: '<path d="M5 50 H95" stroke-dasharray="4 3" stroke-width="1.2"/><path d="M62 8 Q34 50 62 92" stroke-width="4"/><path d="M60 14 l8 -4 M55 26 l8 -4 M52 38 l8 -4 M51 50 l8 -4 M52 62 l8 -4 M55 74 l8 -4 M60 86 l8 -4" stroke-width="1.4"/>' },
+    { id: 'prism', cat: 'phys', name: 'Πρίσμα', svg: '<polygon points="50,12 90,85 10,85" class="f"/><path d="M2 58 L30 52 M30 52 L68 56" stroke-width="1.6"/><path d="M68 56 L98 48" stroke="#ff4d6d" stroke-width="1.6"/><path d="M68 56 L98 62" stroke="#7b2fff" stroke-width="1.6"/>' },
+    { id: 'magnet_u', cat: 'phys', name: 'Μαγνήτης (πέταλο)', svg: '<path d="M30 22 V58 A20 20 0 0 0 70 58 V22" stroke-width="15" stroke-linecap="butt"/><rect x="22.5" y="8" width="15" height="14" fill="#ff4d6d" stroke="none"/><rect x="62.5" y="8" width="15" height="14" fill="#3d8bff" stroke="none"/><text x="30" y="19" font-size="10" text-anchor="middle" style="fill:#fff">N</text><text x="70" y="19" font-size="10" text-anchor="middle" style="fill:#fff">S</text>' },
+    { id: 'magnet_bar', cat: 'phys', name: 'Ραβδόμορφος μαγνήτης', svg: '<rect x="8" y="38" width="42" height="24" fill="#ff4d6d"/><rect x="50" y="38" width="42" height="24" fill="#3d8bff"/><rect x="8" y="38" width="84" height="24" fill="none"/><text x="29" y="55" font-size="13" text-anchor="middle" style="fill:#fff">N</text><text x="71" y="55" font-size="13" text-anchor="middle" style="fill:#fff">S</text>' },
+    { id: 'compass', cat: 'phys', name: 'Πυξίδα', svg: '<circle cx="50" cy="50" r="40" class="f"/><polygon points="50,16 57,50 43,50" fill="#ff4d6d" stroke="none"/><polygon points="50,84 57,50 43,50" class="s" stroke="none"/><circle cx="50" cy="50" r="3" fill="#fff"/><text x="50" y="12" font-size="9" text-anchor="middle">N</text>' },
+    { id: 'thermometer', cat: 'phys', name: 'Θερμόμετρο', svg: '<path d="M44 72 V14 A6 6 0 0 1 56 14 V72"/><circle cx="50" cy="81" r="11" fill="#ff4d6d"/><rect x="47.5" y="38" width="5" height="40" fill="#ff4d6d" stroke="none"/><path d="M56 22 h5 M56 32 h4 M56 42 h5 M56 52 h4 M56 62 h5" stroke-width="1.3"/>' },
+    { id: 'stopwatch', cat: 'phys', name: 'Χρονόμετρο', svg: '<circle cx="50" cy="56" r="36" class="f"/><rect x="44" y="6" width="12" height="9" class="s"/><path d="M50 15 V20 M50 56 L50 30 M50 56 L66 64" stroke-linecap="round"/><path d="M79 24 l6 -6" stroke-width="4"/>' },
+    { id: 'ruler', cat: 'phys', name: 'Χάρακας', svg: '<rect x="4" y="38" width="92" height="24" class="f"/><path d="M10 38 v10 M18 38 v6 M26 38 v10 M34 38 v6 M42 38 v10 M50 38 v6 M58 38 v10 M66 38 v6 M74 38 v10 M82 38 v6 M90 38 v10" stroke-width="1.3"/>' },
+    /* ---- Χημεία ---- */
+    { id: 'beaker', cat: 'chem', name: 'Ποτήρι ζέσεως', svg: '<path d="M25 55 H75 V88 Q75 92 71 92 H29 Q25 92 25 88 Z" class="f" stroke="none"/><path d="M19 11 L25 16 V88 Q25 92 29 92 H71 Q75 92 75 88 V14"/><path d="M25 35 h8 M25 45 h5 M25 55 h8 M25 65 h5 M25 75 h8" stroke-width="1.3"/>' },
+    { id: 'erlenmeyer', cat: 'chem', name: 'Κωνική φιάλη', svg: '<path d="M30.5 62 H69.5 L82 88 Q84 92 78 92 H22 Q16 92 18 88 Z" class="f" stroke="none"/><path d="M40 8 H60 M42 8 V38 L18 88 Q16 92 22 92 H78 Q84 92 82 88 L58 38 V8"/>' },
+    { id: 'volumetric', cat: 'chem', name: 'Ογκομετρική φιάλη', svg: '<path d="M30.4 75 A22 22 0 1 0 69.6 75 Z" class="f" stroke="none" transform="translate(0,-5)"/><path d="M45 5 V48.6 A22 22 0 1 0 55 48.6 V5"/><path d="M41 22 H59" stroke-width="1.4"/>' },
+    { id: 'roundflask', cat: 'chem', name: 'Σφαιρική φιάλη', svg: '<path d="M25 65 A25 25 0 0 0 75 65 Z" class="f" stroke="none"/><path d="M43 8 V41 A25 25 0 1 0 57 41 V8 M40 8 H60"/>' },
+    { id: 'testtube', cat: 'chem', name: 'Δοκιμαστικός σωλήνας', svg: '<path d="M38 50 V80 A12 12 0 0 0 62 80 V50 Z" class="f" stroke="none"/><path d="M34 6 H38 V80 A12 12 0 0 0 62 80 V6 H66"/>' },
+    { id: 'burette', cat: 'chem', name: 'Προχοΐδα', svg: '<rect x="45" y="20" width="10" height="54" class="f" stroke="none"/><path d="M45 3 V74 L48 82 V95 M55 3 V74 L52 82 V95" stroke-width="1.8"/><rect x="38" y="75" width="24" height="5" class="s"/><path d="M45 12 h4 M45 22 h4 M45 32 h4 M45 42 h4 M45 52 h4 M45 62 h4" stroke-width="1"/>' },
+    { id: 'pipette', cat: 'chem', name: 'Σιφώνιο', svg: '<path d="M47 4 V35 Q40 40 40 50 Q40 60 47 64 V84 L50 96 L53 84 V64 Q60 60 60 50 Q60 40 53 35 V4" class="f"/><path d="M47 20 h3 M47 74 h3" stroke-width="1"/>' },
+    { id: 'funnel', cat: 'chem', name: 'Χωνί', svg: '<path d="M12 14 H88 L56 52 V94 M12 14 L44 52 V94"/>' },
+    { id: 'sepfunnel', cat: 'chem', name: 'Διαχωριστική χοάνη', svg: '<path d="M50 30 Q30 50 40 66 L46 74 V94 M50 30 Q70 50 60 66 L54 74 V94 M44 6 H56 M46 6 V30 M54 6 V30" /><path d="M36 56 Q50 60 64 56 L60 66 L54 74 H46 L40 66 Z" class="f" stroke="none"/><rect x="40" y="76" width="20" height="5" class="s"/>' },
+    { id: 'petri', cat: 'chem', name: 'Τριβλίο Petri', svg: '<ellipse cx="50" cy="58" rx="42" ry="14" class="f"/><path d="M8 58 V68 A42 14 0 0 0 92 68 V58"/><circle cx="38" cy="57" r="3" class="s"/><circle cx="55" cy="61" r="2.4" class="s"/><circle cx="62" cy="54" r="2" class="s"/>' },
+    { id: 'bottle', cat: 'chem', name: 'Φιάλη αντιδραστηρίου', svg: '<path d="M30 36 Q30 28 40 26 V18 H60 V26 Q70 28 70 36 V92 H30 Z" class="f"/><rect x="37" y="7" width="26" height="11" class="s"/><rect x="36" y="50" width="28" height="24" fill="#fff" stroke-width="1.2"/><path d="M40 58 H60 M40 66 H54" stroke-width="1.2" stroke="#333"/>' },
+    { id: 'cylinder', cat: 'chem', name: 'Ογκομετρικός κύλινδρος', svg: '<path d="M38 40 H62 V86 H38 Z" class="f" stroke="none"/><path d="M34 6 L38 10 V86 H62 V8 M28 86 H72 V94 H28 Z"/><path d="M38 20 h7 M38 30 h5 M38 40 h7 M38 50 h5 M38 60 h7 M38 70 h5" stroke-width="1.2"/>' },
+    { id: 'bunsen', cat: 'chem', name: 'Λύχνος Bunsen', svg: '<rect x="24" y="86" width="52" height="8" rx="2" class="f"/><rect x="44" y="38" width="12" height="48" class="f"/><path d="M50 4 Q36 22 44 37 H56 Q64 22 50 4 Z" fill="#3d8bff" fill-opacity=".55" stroke="#3d8bff"/><path d="M50 16 Q44 27 47 37 H53 Q56 27 50 16 Z" fill="#00d4ff" stroke="none"/><path d="M56 70 H70" />' },
+    { id: 'tripod', cat: 'chem', name: 'Τρίποδας με πλέγμα', svg: '<path d="M12 30 H88" stroke-width="4"/><path d="M18 26 H82 M24 22 H76" stroke-width="1" stroke-dasharray="2 2"/><path d="M22 30 L10 95 M78 30 L90 95 M50 30 L52 82"/>' },
+    { id: 'stand', cat: 'chem', name: 'Ορθοστάτης με λαβίδα', svg: '<rect x="10" y="88" width="56" height="8" class="f"/><path d="M24 88 V4" stroke-width="3.5"/><path d="M24 30 H66" stroke-width="2.5"/><path d="M66 24 H78 V36 H66" stroke-width="2.5"/><circle cx="24" cy="30" r="4" class="s"/>' },
+    { id: 'bubbles', cat: 'chem', name: 'Φυσαλίδες αερίου', svg: '<circle cx="30" cy="80" r="8"/><circle cx="52" cy="66" r="6"/><circle cx="38" cy="48" r="5"/><circle cx="62" cy="36" r="7"/><circle cx="46" cy="20" r="4"/><circle cx="70" cy="12" r="3"/><circle cx="68" cy="82" r="5"/>' },
+    { id: 'molecule_h2o', cat: 'chem', name: 'Μόριο H₂O', svg: '<path d="M50 52 L24 76 M50 52 L76 76" stroke-width="5"/><circle cx="50" cy="48" r="17" fill="#ff4d6d" stroke="none"/><circle cx="22" cy="78" r="11" fill="#e8f4fd" stroke="#7a9bb5"/><circle cx="78" cy="78" r="11" fill="#e8f4fd" stroke="#7a9bb5"/><text x="50" y="54" font-size="14" text-anchor="middle" style="fill:#fff">O</text><text x="22" y="82" font-size="10" text-anchor="middle" style="fill:#333">H</text><text x="78" y="82" font-size="10" text-anchor="middle" style="fill:#333">H</text>' },
+    { id: 'atom', cat: 'chem', name: 'Άτομο (Bohr)', svg: '<ellipse cx="50" cy="50" rx="42" ry="15" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(60 50 50)" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(120 50 50)" stroke-width="1.5"/><circle cx="50" cy="50" r="7" fill="#ff4d6d" stroke="none"/><circle cx="92" cy="50" r="3.5" class="s"/><circle cx="29" cy="13.6" r="3.5" class="s"/><circle cx="29" cy="86.4" r="3.5" class="s"/>' },
+    { id: 'benzene', cat: 'chem', name: 'Βενζόλιο', svg: '<polygon points="' + poly(6, 40, -90) + '"/><circle cx="50" cy="50" r="24"/>' },
+    /* ---- Βιολογία ---- */
+    { id: 'dna', cat: 'bio', name: 'DNA (διπλή έλικα)', svg: dna() },
+    { id: 'microscope', cat: 'bio', name: 'Μικροσκόπιο', svg: '<rect x="18" y="88" width="56" height="8" rx="2" class="f"/><path d="M62 88 Q66 70 70 56 Q74 38 62 24" stroke-width="6" stroke-linecap="round"/><path d="M40 6 L54 50" stroke-width="10"/><path d="M36 2 L48 0" stroke-width="5"/><path d="M53 50 L56 58" stroke-width="5"/><path d="M28 64 H72" stroke-width="4"/><circle cx="46" cy="78" r="5" class="f"/>' },
+    { id: 'cell_animal', cat: 'bio', name: 'Ζωικό κύτταρο', svg: '<path d="M50 10 Q86 8 90 46 Q93 84 52 90 Q12 92 9 52 Q8 14 50 10 Z" class="f"/><circle cx="46" cy="48" r="14" fill="#7b2fff" fill-opacity=".35"/><circle cx="49" cy="45" r="4" class="s"/><ellipse cx="72" cy="66" rx="8" ry="4" transform="rotate(-30 72 66)" fill="#ffb300" fill-opacity=".6"/><ellipse cx="26" cy="70" rx="7" ry="3.5" transform="rotate(25 26 70)" fill="#ffb300" fill-opacity=".6"/><circle cx="70" cy="30" r="2" class="s"/><circle cx="28" cy="30" r="1.6" class="s"/><circle cx="60" cy="78" r="1.6" class="s"/>' },
+    { id: 'cell_plant', cat: 'bio', name: 'Φυτικό κύτταρο', svg: '<rect x="8" y="14" width="84" height="72" rx="6" stroke-width="3.5"/><rect x="13" y="19" width="74" height="62" rx="4" class="f"/><rect x="40" y="28" width="40" height="44" rx="12" fill="#00d4ff" fill-opacity=".18" stroke-width="1.2"/><circle cx="25" cy="34" r="8" fill="#7b2fff" fill-opacity=".35"/><ellipse cx="24" cy="62" rx="6" ry="3.5" fill="#00ff88" fill-opacity=".7"/><ellipse cx="32" cy="72" rx="6" ry="3.5" fill="#00ff88" fill-opacity=".7"/><ellipse cx="62" cy="77" rx="6" ry="3" fill="#00ff88" fill-opacity=".7"/>' },
+    { id: 'bacterium', cat: 'bio', name: 'Βακτήριο', svg: '<rect x="18" y="34" width="62" height="30" rx="15" class="f"/><path d="M80 49 Q86 40 90 49 T98 49" stroke-width="1.6"/><path d="M30 46 Q36 40 42 48 T56 46 T66 50" stroke="#ffb300" stroke-width="1.6"/>' },
+    { id: 'virus', cat: 'bio', name: 'Ιός', svg: '<circle cx="50" cy="50" r="22" class="f"/><path d="M50 28 V14 M50 72 V86 M28 50 H14 M72 50 H86 M34.4 34.4 L24.5 24.5 M65.6 65.6 L75.5 75.5 M65.6 34.4 L75.5 24.5 M34.4 65.6 L24.5 75.5"/><circle cx="50" cy="12" r="3.5" class="s"/><circle cx="50" cy="88" r="3.5" class="s"/><circle cx="12" cy="50" r="3.5" class="s"/><circle cx="88" cy="50" r="3.5" class="s"/><circle cx="23" cy="23" r="3.5" class="s"/><circle cx="77" cy="77" r="3.5" class="s"/><circle cx="77" cy="23" r="3.5" class="s"/><circle cx="23" cy="77" r="3.5" class="s"/>' },
+    { id: 'neuron', cat: 'bio', name: 'Νευρώνας', svg: '<path d="M22 50 L6 36 M22 50 L4 52 M22 50 L8 68 M14 40 L8 30 M12 61 L4 60" stroke-width="1.8"/><circle cx="24" cy="50" r="10" class="f"/><circle cx="24" cy="50" r="3.5" class="s"/><path d="M34 50 H84" stroke-width="2"/><rect x="40" y="45" width="10" height="10" rx="4" fill="#ffb300" fill-opacity=".6"/><rect x="54" y="45" width="10" height="10" rx="4" fill="#ffb300" fill-opacity=".6"/><rect x="68" y="45" width="10" height="10" rx="4" fill="#ffb300" fill-opacity=".6"/><path d="M84 50 L94 40 M84 50 L96 50 M84 50 L94 60" stroke-width="1.8"/>' },
+    { id: 'leaf', cat: 'bio', name: 'Φύλλο', svg: '<path d="M50 95 Q8 60 50 5 Q92 60 50 95 Z" fill="#00ff88" fill-opacity=".35"/><path d="M50 98 V12 M50 70 L34 56 M50 70 L66 56 M50 50 L36 38 M50 50 L64 38 M50 32 L40 24 M50 32 L60 24" stroke-width="1.5"/>' },
+    { id: 'mitochondrion', cat: 'bio', name: 'Μιτοχόνδριο', svg: '<ellipse cx="50" cy="50" rx="44" ry="24" class="f"/><path d="M14 50 Q20 34 26 50 T38 50 T50 50 T62 50 T74 50 T86 50" stroke-width="1.8"/>' },
+    { id: 'rbc', cat: 'bio', name: 'Ερυθρό αιμοσφαίριο', svg: '<ellipse cx="50" cy="50" rx="40" ry="36" fill="#ff4d6d" stroke="#b0243f"/><ellipse cx="50" cy="50" rx="18" ry="15" fill="#ff8099" stroke="none"/>' },
+    { id: 'chromosome', cat: 'bio', name: 'Χρωμόσωμα', svg: '<rect x="20" y="10" width="16" height="84" rx="8" transform="rotate(-18 28 52)" class="f"/><rect x="64" y="10" width="16" height="84" rx="8" transform="rotate(18 72 52)" class="f"/><circle cx="50" cy="52" r="6" class="s"/>' },
+    { id: 'heart', cat: 'bio', name: 'Καρδιά (σύμβολο)', svg: '<path d="M50 88 L14 52 Q2 36 14 22 Q30 8 50 28 Q70 8 86 22 Q98 36 86 52 Z" fill="#ff4d6d" fill-opacity=".55"/>' },
+    { id: 'eye', cat: 'bio', name: 'Μάτι', svg: '<path d="M4 50 Q50 6 96 50 Q50 94 4 50 Z" class="f"/><circle cx="50" cy="50" r="17" fill="#00d4ff" fill-opacity=".5"/><circle cx="50" cy="50" r="7" class="s"/>' }
+  ];
+  return L;
+})();
+const SCI_BY_ID = {};
+SCI_LIB.forEach(a => { SCI_BY_ID[a.id] = a; });
+
+/** Η βιβλιοθήκη: σύμβολα Φυσικής, Χημείας, Βιολογίας και γεωμετρικά σχήματα, με αναζήτηση. */
+function buildLibrary(add) {
+  const tabs = [['phys', 'Φυσική'], ['chem', 'Χημεία'], ['bio', 'Βιολογία'], ['geo', 'Σχήματα']];
+  let tab = 'phys';
+  const search = Util.h('input', { type: 'search', class: 'input ph-search', placeholder: 'Αναζήτηση…', 'aria-label': 'Αναζήτηση συμβόλου' });
+  const grid = Util.h('div', { class: 'ph-lib-grid' });
+  const tabBar = Util.h('div', { class: 'ph-tabs', role: 'tablist' });
+  const thumb = (svg, name, fn) => {
+    const b = Util.h('button', { class: 'ph-lib-item', type: 'button', title: name, 'aria-label': name });
+    b.innerHTML = svg;
+    b.append(Util.h('span', { class: 'ph-lib-name', text: name }));
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const render = () => {
+    grid.textContent = '';
+    const q = search.value.trim().toLowerCase();
+    tabBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab && !q)));
+    if (q || tab !== 'geo') {
+      SCI_LIB.filter(a => (q ? a.name.toLowerCase().includes(q) : a.cat === tab)).forEach(a => {
+        const svg = `<svg viewBox="0 0 100 100"><g fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round">${a.svg.replace(/class="f"/g, 'fill="#E2E8F0"').replace(/class="s"/g, 'fill="#1E293B"').replace(/<text /g, '<text fill="#1E293B" stroke="none" font-family="Arial" font-weight="700" ')}</g></svg>`;
+        grid.append(thumb(svg, a.name, () => add('sci', a.id)));
+      });
+    }
+    if (q || tab === 'geo') {
+      Object.entries(GEO).filter(([, g]) => !q || g.name.toLowerCase().includes(q)).forEach(([id, g]) => {
+        const pts = g.pts.map(([x, y]) => `${(6 + x * 0.88).toFixed(1)},${(6 + y * 0.88).toFixed(1)}`).join(' ');
+        grid.append(thumb(`<svg viewBox="0 0 100 100"><polygon points="${pts}" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/></svg>`, g.name, () => add('geo', id)));
+      });
+    }
+    if (!grid.children.length) grid.append(Util.h('p', { class: 'hint', text: 'Δεν βρέθηκε σύμβολο.' }));
+  };
+  tabs.forEach(([id, label]) => {
+    const b = Util.h('button', { type: 'button', role: 'tab', class: 'ph-tab', text: label });
+    b.dataset.tab = id;
+    b.addEventListener('click', () => { tab = id; search.value = ''; render(); });
+    tabBar.append(b);
+  });
+  search.addEventListener('input', render);
+  render();
+  return Util.h('aside', { class: 'ph-lib', 'aria-label': 'Βιβλιοθήκη' },
+    Util.h('div', { class: 'ph-lib-head' }, Util.h('strong', { text: 'Βιβλιοθήκη' }), search), tabBar, grid,
+    Util.h('p', { class: 'hint', text: 'Κλικ για εισαγωγή στο κέντρο. Μετά σύρε, τέντωσε από τις λαβές (Shift: με αναλογία) και άλλαξε χρώματα.' }));
+}
+
 /**
  * Απλό εργαλείο σχεδίασης: γραμμή, κύκλος/έλλειψη, τετράγωνο/ορθογώνιο, τρίγωνο.
  * Τα σχήματα σύρονται, αλλάζουν μέγεθος, παίρνουν χρώμα περιγράμματος και γέμισμα, και «κολλούν» (snap)
@@ -11765,6 +11973,51 @@ const DrawEngine = (() => {
   const DASHES = [['Συνεχής', 0], ['Διακεκομμένη', 1], ['Στικτή', 2]];
   const TEXT_SIZES = [14, 18, 24, 32, 44, 60];
   const measureCtx = document.createElement('canvas').getContext('2d');
+  /**
+   * Χωρίζει μια γραμμή σε κομμάτια: κανονικά, δείκτες (`_x`, `_{…}`) και εκθέτες (`^x`, `^{…}`).
+   * Το `_` γίνεται δείκτης μόνο πριν από γράμμα, αριθμό, πρόσημο ή `{` (οι παύλες «____» μένουν ως έχουν).
+   */
+  function richRuns(line) {
+    const runs = [];
+    const push = (t, m) => { if (!t) return; const last = runs[runs.length - 1]; if (last && last.m === m) last.t += t; else runs.push({ t, m }); };
+    const scriptable = /[\p{L}\p{N}+\-−∞]/u;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '\\' && /[_^\\]/.test(line[i + 1] || '')) { push(line[i + 1], 0); i++; continue; }
+      if ((ch === '_' || ch === '^') && i + 1 < line.length && !(ch === '_' && (line[i - 1] === '_' || line[i + 1] === '_'))) {
+        const m = ch === '_' ? 'sub' : 'sup';
+        if (line[i + 1] === '{') {
+          const j = line.indexOf('}', i + 2);
+          if (j > i + 1) { push(line.slice(i + 2, j), m); i = j; continue; }
+        } else if (scriptable.test(line[i + 1])) {
+          const c = String.fromCodePoint(line.codePointAt(i + 1));
+          push(c, m);
+          i += c.length;
+          continue;
+        }
+      }
+      push(ch, 0);
+    }
+    return runs;
+  }
+  const SCRIPT_K = 0.7;
+  const runFont = (s, m) => `${s.i ? 'italic ' : ''}${s.b ? '700 ' : ''}${m ? s.size * SCRIPT_K : s.size}px ${FONT_FAMILY}`;
+  /** Το πλάτος μιας γραμμής με δείκτες / εκθέτες. */
+  function richWidth(line, s) {
+    return richRuns(line).reduce((w, r) => { measureCtx.font = runFont(s, r.m); return w + measureCtx.measureText(r.t).width; }, 0);
+  }
+  /** Τυλίγει την επιλογή του πλαισίου κειμένου σε δείκτη ('_') ή εκθέτη ('^'). */
+  function wrapScript(area, mark) {
+    const a = area.selectionStart, b = area.selectionEnd, v = area.value;
+    const sel = v.slice(a, b);
+    area.value = v.slice(0, a) + mark + '{' + sel + '}' + v.slice(b);
+    const pos = sel ? a + sel.length + 3 : a + 2;
+    area.setSelectionRange(pos, pos);
+    area.dispatchEvent(new Event('input'));
+    area.focus();
+  }
+  /** Η γραμματοσειρά ενός κειμένου: πλάγια / έντονα / μέγεθος. */
+  const textFont = s => `${s.i ? 'italic ' : ''}${s.b ? '700 ' : ''}${s.size}px ${FONT_FAMILY}`;
   const TOOLS = [
     ['select', 'draw-select', 'Επιλογή και μετακίνηση', 'V'],
     ['line', 'draw-line', 'Γραμμή (Shift: ευθεία ή 45°)', 'L'],
@@ -11773,6 +12026,8 @@ const DrawEngine = (() => {
     ['triangle', 'draw-triangle', 'Τρίγωνο', 'T'],
     ['arrow', 'draw-arrow', 'Βέλος (Shift: ευθεία ή 45°)', 'A'],
     ['darrow', 'draw-darrow', 'Διπλό βέλος (Shift: ευθεία ή 45°)', 'D'],
+    ['curve', 'draw-curve', 'Καμπύλη με κόμβους: σύρε από το ένα άκρο στο άλλο και τράβηξε τους κόμβους για να την καμπυλώσεις (διπλό κλικ στη γραμμή: νέος κόμβος· διπλό κλικ σε κόμβο: αφαίρεση)', ''],
+    ['arc', 'draw-arc', 'Τόξο κύκλου / τομέας: πάτα στο κέντρο και σύρε ως την ακτίνα· μετά τράβηξε τα άκρα πάνω στον κύκλο', ''],
     ['spiral', 'draw-spiral', 'Σπιράλ', 'S'],
     ['boy', 'draw-boy', 'Αγόρι', 'B'],
     ['girl', 'draw-girl', 'Κορίτσι', 'G'],
@@ -11799,15 +12054,45 @@ const DrawEngine = (() => {
   const INSTRUMENTS = new Set(['ruler', 'protractor']);
   const MAX_PTS = 100;
   const CIRCUIT = t => t === 'wire' || COMPONENTS.has(t);
-  const FONT_FAMILY = 'system-ui, Arial, sans-serif';
+  const FONT_FAMILY = "'Liberation Sans', Arimo, Arial, Helvetica, sans-serif";
   const SHAPE_NAMES = { line: 'Γραμμή', ellipse: 'Κύκλος / έλλειψη', rect: 'Τετράγωνο / ορθογώνιο', triangle: 'Τρίγωνο', text: 'Κείμενο',
     arrow: 'Βέλος', darrow: 'Διπλό βέλος', spiral: 'Σπιράλ', boy: 'Αγόρι', girl: 'Κορίτσι', cart: 'Εργαστηριακό αμαξίδιο',
     spring: 'Ελατήριο', flood: 'Γέμισμα', ruler: 'Χάρακας', protractor: 'Μοιρογνωμόνιο',
     wire: 'Αγωγός', resistor: 'Αντίσταση', source: 'Πηγή', switch: 'Διακόπτης (ανοιχτός)', switchc: 'Διακόπτης (κλειστός)',
-    capacitor: 'Πυκνωτής', lamp: 'Λαμπτήρας', motor: 'Κινητήρας', ammeter: 'Αμπερόμετρο', voltmeter: 'Βολτόμετρο'
+    capacitor: 'Πυκνωτής', lamp: 'Λαμπτήρας', motor: 'Κινητήρας', ammeter: 'Αμπερόμετρο', voltmeter: 'Βολτόμετρο',
+    sci: 'Σύμβολο', geo: 'Σχήμα', arc: 'Τόξο κύκλου', curve: 'Καμπύλη'
   };
   const LINEAR = t => t === 'line' || t === 'arrow' || t === 'darrow' || COMPONENTS.has(t) || INSTRUMENTS.has(t) || t === 'spring';
-  const FILLABLE = t => t === 'ellipse' || t === 'rect' || t === 'triangle';
+  /** Σχήματα με πλαίσιο: περιστρέφονται (`rot`) και κατοπτρίζονται (`fx`, `fy`) γύρω από το κέντρο τους. */
+  const BOXROT = t => !LINEAR(t) && t !== 'wire' && t !== 'curve' && t !== 'flood';
+  const CURVE_STEPS = 14;
+  /** Ομαλή καμπύλη (Catmull-Rom) που περνά από όλους τους κόμβους, ως πυκνή τεθλασμένη (εξάγεται όπως είναι σε SVG). */
+  function curvePoints(pts) {
+    if (!pts || pts.length < 3) return (pts || []).map(q => q.slice());
+    const out = [pts[0].slice()];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      for (let k = 1; k <= CURVE_STEPS; k++) {
+        const t = k / CURVE_STEPS, t2 = t * t, t3 = t2 * t;
+        const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    return out;
+  }
+  const rotPt = (x, y, cx, cy, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return { x: cx + (x - cx) * c - (y - cy) * sn, y: cy + (x - cx) * sn + (y - cy) * c }; };
+  /** Ο μετασχηματισμός ενός σχήματος με πλαίσιο (ή null): κέντρο, γωνία, αναστροφές. Τα κείμενα δεν αναστρέφονται. */
+  const xfOf = s => {
+    if (!BOXROT(s.t)) return null;
+    const r = s.rot || 0, fx = s.t !== 'text' && !!s.fx, fy = s.t !== 'text' && !!s.fy;
+    if (!r && !fx && !fy) return null;
+    const b = bbox(s);
+    return { cx: b.x + b.w / 2, cy: b.y + b.h / 2, r, sx: fx ? -1 : 1, sy: fy ? -1 : 1 };
+  };
+  const toWorld = (x, y, s) => { const t = xfOf(s); if (!t) return { x, y }; return rotPt(t.cx + (x - t.cx) * t.sx, t.cy + (y - t.cy) * t.sy, t.cx, t.cy, t.r); };
+  const toLocal = (x, y, s) => { const t = xfOf(s); if (!t) return { x, y }; const q = rotPt(x, y, t.cx, t.cy, -t.r); return { x: t.cx + (q.x - t.cx) * t.sx, y: t.cy + (q.y - t.cy) * t.sy }; };
+  const ARC_MODES = [['arc', 'Τόξο'], ['sector', 'Κυκλικός τομέας'], ['segment', 'Κυκλικό τμήμα']];
+  const FILLABLE = t => t === 'ellipse' || t === 'rect' || t === 'triangle' || t === 'sci' || t === 'geo' || t === 'arc';
   /** Απλά σύμβολα με γραμμές, σε δικό τους χώρο σχεδίασης (w×h): κύκλοι [cx, cy, r] και πολυγραμμές [σημεία, κλειστή;]. */
   const SYMBOLS = (() => {
     const spiral = [];
@@ -11853,15 +12138,39 @@ const DrawEngine = (() => {
       if (s.t === 'text') {
         shape.text = String(s.text || '').slice(0, 300);
         shape.size = num(s.size, 8, 96, 24);
+        if (s.b) shape.b = 1;
+        if (s.i) shape.i = 1;
         fitText(shape);
       }
       if (typeof s.g === 'string' && s.t !== 'flood') shape.g = s.g.slice(0, 12);
+      if (s.t === 'sci' || s.t === 'geo') {
+        const lib = s.t === 'sci' ? SCI_BY_ID : GEO;
+        if (!lib[s.id]) return null;
+        shape.id = String(s.id);
+      }
+      if (s.t === 'arc') {
+        if (s.a0 === undefined) {
+          // Τόξο της έκδοσης 2.1.0 (άκρα + κεντρική γωνία): μετατροπή σε κέντρο, ακτίνα, αρχή και άνοιγμα.
+          const g = legacyArc(s);
+          if (!g) return null;
+          shape.x1 = num(g.cx - g.r, 0, W, 0); shape.x2 = num(g.cx + g.r, 0, W, 0);
+          shape.y1 = num(g.cy - g.r, 0, H, 0); shape.y2 = num(g.cy + g.r, 0, H, 0);
+          shape.a0 = g.a0; shape.a = g.a; shape.m = 'arc';
+        } else {
+          shape.a0 = num(s.a0, -720, 720, 0);
+          shape.a = num(s.a, -360, 360, -90) || -90;
+          shape.m = ARC_MODES.some(([k]) => k === s.m) ? s.m : 'arc';
+        }
+      }
+      if (BOXROT(s.t) && s.rot) shape.rot = num(s.rot, -360, 360, 0);
+      if (BOXROT(s.t) && s.fx) shape.fx = 1;
+      if (BOXROT(s.t) && s.fy) shape.fy = 1;
       if (s.t === 'flood') {
         if (!shape.fill) return null;
         shape.x2 = shape.x1;
         shape.y2 = shape.y1;
       }
-      if (s.t === 'wire') {
+      if (s.t === 'wire' || s.t === 'curve') {
         const pts = Array.isArray(s.pts) ? s.pts.slice(0, MAX_PTS) : [];
         shape.pts = pts.filter(q => Array.isArray(q)).map(q => [num(q[0], 0, W, 0), num(q[1], 0, H, 0)]);
         if (shape.pts.length < 2) return null;
@@ -11880,9 +12189,9 @@ const DrawEngine = (() => {
 
   /** Ορίζει το πλαίσιο ενός κειμένου από το περιεχόμενο και το μέγεθός του. */
   function fitText(s) {
-    measureCtx.font = `${s.size}px ${FONT_FAMILY}`;
+    measureCtx.font = textFont(s);
     const lines = s.text.split('\n');
-    s.x2 = Math.min(W, s.x1 + Math.max(4, ...lines.map(l => measureCtx.measureText(l).width)));
+    s.x2 = Math.min(W, s.x1 + Math.max(4, ...lines.map(l => richWidth(l, s))));
     s.y2 = Math.min(H, s.y1 + lines.length * s.size * 1.25);
   }
 
@@ -11899,20 +12208,117 @@ const DrawEngine = (() => {
     return { x, y, w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1) };
   };
 
+  const sciCache = new Map();
+  let onAssetLoad = null;
+  /** Το SVG ενός συμβόλου με χρώμα γραμμής και γεμίσματος, με ρητά χρώματα (χωρίς CSS) ώστε να το διαβάζει και το LibreOffice. */
+  function sciSvg(id, colorValue, fillValue) {
+    const a = SCI_BY_ID[id];
+    let body = a.svg.replace(/<(\w+)([^>]*?)\sclass="([fs])"([^>]*?)(\/?)>/g, (m, tag, pre, cls, post, end) => {
+      const rest = pre + post;
+      if (/\sfill=/.test(rest)) return `<${tag}${rest}${end}>`;
+      return `<${tag}${rest} fill="${cls === 's' ? colorValue : (fillValue || 'none')}"${end}>`;
+    });
+    body = body.replace(/<text(?![^>]*\sfill=)/g, `<text fill="${colorValue}"`)
+      .replace(/<text /g, '<text stroke="none" font-family="Arial, sans-serif" font-weight="700" ');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><g fill="none" stroke="${colorValue}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+  }
+  function sciImage(s) {
+    const key = `${s.id}|${s.stroke}|${s.fill || ''}`;
+    let img = sciCache.get(key);
+    if (!img) {
+      img = new Image();
+      img.onload = () => { if (onAssetLoad) onAssetLoad(); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sciSvg(s.id, s.stroke, s.fill));
+      sciCache.set(key, img);
+    }
+    return img;
+  }
+  /** Σύμβολο: το SVG χωράει στο πλαίσιο χωρίς παραμόρφωση (κεντραρισμένο). */
+  function sciBox(s) {
+    return bbox(s);
+  }
+  function paintSci(ctx, s) {
+    if (ctx.isRecorder) { ctx.svgItem(s, sciBox(s), sciSvg(s.id, s.stroke, s.fill)); return; }
+    const img = sciImage(s);
+    const q = sciBox(s);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, q.x, q.y, q.w, q.h);
+  }
+
+  /** Παλιό τόξο (χορδή + κεντρική γωνία) → κέντρο, ακτίνα, γωνία αρχής και άνοιγμα (σε μοίρες). */
+  function legacyArc(s) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, c = Math.hypot(dx, dy);
+    const th = (Number(s.a) || 90) * Math.PI / 180;
+    if (c < 1e-6 || Math.abs(th) < 0.002) return null;
+    const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, nx = dy / c, ny = -dx / c;
+    const sag = c / 2 * Math.tan(th / 4);
+    const mid = { x: mx + nx * sag, y: my + ny * sag };
+    const r = c / (2 * Math.sin(Math.abs(th) / 2));
+    const sg = Math.sign(th);
+    const cx = mid.x - nx * r * sg, cy = mid.y - ny * r * sg;
+    const a0 = Math.atan2(s.y1 - cy, s.x1 - cx);
+    const am = Math.atan2(mid.y - cy, mid.x - cx);
+    let sweep = Math.abs(th);
+    const norm = v => Math.atan2(Math.sin(v), Math.cos(v));
+    if (Math.abs(norm(a0 + sweep / 2 - am)) > 1e-3) sweep = -sweep;
+    return { cx, cy, r, a0: a0 * 180 / Math.PI, a: sweep * 180 / Math.PI };
+  }
+
+  /**
+   * Τόξο στο (μη στραμμένο) σύστημα του σχήματος: έλλειψη του πλαισίου, από τη γωνία `a0` με άνοιγμα `a` μοίρες
+   * (θετικό: δεξιόστροφα στην οθόνη). Επιστρέφει τα σημεία, τα άκρα, το κέντρο και αν είναι πλήρης κύκλος.
+   */
+  function arcGeom(s, n = 96) {
+    const b = bbox(s);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2, ry = b.h / 2;
+    const a0 = (s.a0 || 0) * Math.PI / 180, a = (s.a || 0) * Math.PI / 180;
+    const full = Math.abs(s.a) >= 359.999;
+    const steps = Math.max(8, Math.ceil(n * Math.abs(a) / (Math.PI * 2)));
+    const pts = [];
+    for (let i = 0; i <= steps; i++) { const t = a0 + a * i / steps; pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]); }
+    return { pts, start: pts[0], end: pts[pts.length - 1], c: [cx, cy], full };
+  }
+  const arcClosed = s => Math.abs(s.a) >= 359.999 || (s.m || 'arc') !== 'arc';
+
+  /** Ζωγραφίζει ένα σχήμα με τον μετασχηματισμό του (περιστροφή / κατοπτρισμός γύρω από το κέντρο του). */
+  function paintShape(ctx, s) {
+    const t = xfOf(s);
+    if (t) {
+      ctx.save();
+      ctx.translate(t.cx, t.cy);
+      ctx.rotate(t.r * Math.PI / 180);
+      ctx.scale(t.sx, t.sy);
+      ctx.translate(-t.cx, -t.cy);
+      paintShapeRaw(ctx, s);
+      ctx.restore();
+      return;
+    }
+    paintShapeRaw(ctx, s);
+  }
+
   /**
    * Ζωγραφίζει ένα σχήμα (και στην οθόνη και στην εξαγωγή).
    * @param {CanvasRenderingContext2D} ctx
    * @param {Object} s
    */
-  function paintShape(ctx, s) {
+  function paintShapeRaw(ctx, s) {
     const b = bbox(s);
     if (s.t === 'text') {
       ctx.fillStyle = s.stroke;
-      ctx.font = `${s.size}px ${FONT_FAMILY}`;
+      ctx.font = textFont(s);
       ctx.textBaseline = 'top';
-      s.text.split('\n').forEach((line, i) => ctx.fillText(line, s.x1, s.y1 + i * s.size * 1.25 + s.size * 0.08));
+      s.text.split('\n').forEach((line, i) => {
+        const top = s.y1 + i * s.size * 1.25 + s.size * 0.08;
+        let x = s.x1;
+        richRuns(line).forEach(r => {
+          ctx.font = runFont(s, r.m);
+          // Εκθέτης ψηλότερα, δείκτης χαμηλότερα, σε μικρότερο μέγεθος.
+          ctx.fillText(r.t, x, r.m === 'sup' ? top - s.size * 0.09 : r.m === 'sub' ? top + s.size * 0.39 : top);
+          x += ctx.measureText(r.t).width;
+        });
+      });
       return;
     }
+    if (s.t === 'sci') { paintSci(ctx, s); return; }
     if (COMPONENTS.has(s.t)) { paintComponent(ctx, s); return; }
     if (INSTRUMENTS.has(s.t)) { paintInstrument(ctx, s); return; }
     ctx.lineWidth = s.w;
@@ -11922,13 +12328,25 @@ const DrawEngine = (() => {
     ctx.beginPath();
     if (s.t === 'wire') {
       s.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    } else if (s.t === 'curve') {
+      if (s.pts) curvePoints(s.pts).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      else { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
     } else if (s.t === 'spring') {
       springPath(ctx, s);
+    } else if (s.t === 'arc') {
+      const g = arcGeom(s);
+      const mode = s.m || 'arc';
+      if (g.full) { g.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+      else if (mode === 'sector') { ctx.moveTo(g.c[0], g.c[1]); g.pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); }
+      else { g.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (mode === 'segment') ctx.closePath(); }
     } else if (LINEAR(s.t)) {
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2, s.y2);
     } else if (SYMBOLS[s.t]) {
       symbolPath(ctx, b, SYMBOLS[s.t]);
+    } else if (s.t === 'geo') {
+      GEO[s.id].pts.forEach(([x, y], i) => (i ? ctx.lineTo(b.x + x * b.w / 100, b.y + y * b.h / 100) : ctx.moveTo(b.x + x * b.w / 100, b.y + y * b.h / 100)));
+      ctx.closePath();
     } else if (s.t === 'ellipse') {
       ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
     } else if (s.t === 'rect') {
@@ -11939,7 +12357,7 @@ const DrawEngine = (() => {
       ctx.lineTo(b.x, b.y + b.h);
       ctx.closePath();
     }
-    if (s.fill) {
+    if (s.fill && !(s.t === 'arc' && !arcClosed(s))) {
       ctx.fillStyle = s.fill;
       ctx.fill();
     }
@@ -11985,6 +12403,19 @@ const DrawEngine = (() => {
    * @returns {{x: number, y: number, w: number, h: number}}
    */
   function extent(s) {
+    if (s.t === 'arc') {
+      const g = arcGeom(s, 48);
+      const pts = [...g.pts, ...((s.m === 'sector' && !g.full) ? [g.c] : [])].map(([x, y]) => toWorld(x, y, s));
+      const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+    }
+    if (xfOf(s)) {
+      const b = bbox(s);
+      const cs = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].map(([x, y]) => toWorld(x, y, s));
+      const x = Math.min(...cs.map(q => q.x)), y = Math.min(...cs.map(q => q.y));
+      return { x, y, w: Math.max(...cs.map(q => q.x)) - x, h: Math.max(...cs.map(q => q.y)) - y };
+    }
     const special = INSTRUMENTS.has(s.t) || COMPONENTS.has(s.t) || s.t === 'spring';
     if (!special) return bbox(s);
     const dx = s.x2 - s.x1;
@@ -12151,7 +12582,7 @@ const DrawEngine = (() => {
   function arrowHead(ctx, s, x, y, fx, fy) {
     const len = Math.hypot(x - fx, y - fy);
     if (!len) return;
-    const head = Math.min(10 + s.w * 3, len * 0.6);
+    const head = Math.min(6 + s.w * 2, len * 0.25);  // μικρότερες αιχμές σε όλα τα βέλη (και στα κοντά)
     const ang = Math.atan2(y - fy, x - fx);
     ctx.beginPath();
     [-1, 1].forEach(side => {
@@ -12193,6 +12624,22 @@ const DrawEngine = (() => {
    * @returns {boolean}
    */
   function hit(s, px, py, tol) {
+    if (xfOf(s)) { const q = toLocal(px, py, s); px = q.x; py = q.y; }
+    if (s.t === 'arc') {
+      const g = arcGeom(s, 64);
+      const ring = (s.m === 'sector' && !g.full) ? [g.c, ...g.pts, g.c] : arcClosed(s) ? [...g.pts, g.pts[0]] : g.pts;
+      const lim = Math.max(tol, s.w / 2 + tol / 2);
+      if (ring.some((q, i) => i && distToSegment(px, py, ring[i - 1][0], ring[i - 1][1], q[0], q[1]) <= lim)) return true;
+      if (s.fill && arcClosed(s)) {
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i], [xj, yj] = ring[j];
+          if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+      }
+      return false;
+    }
     if (s.t === 'flood') return false;
     if (INSTRUMENTS.has(s.t)) {
       const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1) || 1;
@@ -12202,6 +12649,11 @@ const DrawEngine = (() => {
       const ly = -(px - s.x1) * uy + (py - s.y1) * ux;
       const t = tol / 2;
       return s.t === 'ruler' ? lx >= -t && lx <= len + t && ly >= -t && ly <= RULER_H + t : Math.hypot(lx, ly) <= len + t && ly <= t;
+    }
+    if (s.t === 'curve') {
+      const lim = Math.max(tol, s.w / 2 + tol / 2);
+      const c = s.pts ? curvePoints(s.pts) : [[s.x1, s.y1], [s.x2, s.y2]];
+      return c.some((q, i) => i && distToSegment(px, py, c[i - 1][0], c[i - 1][1], q[0], q[1]) <= lim);
     }
     if (s.t === 'wire') {
       const lim = Math.max(tol, s.w / 2 + tol / 2);
@@ -12385,6 +12837,7 @@ const DrawEngine = (() => {
     let multi = [];
     let stroke = SWATCHES[0];
     let fill = null;
+    let lastFill = null;
     let lineW = 2;
     let dash = 0;
     let textSize = 24;
@@ -12447,7 +12900,19 @@ const DrawEngine = (() => {
     };
 
     const handlesOf = s => {
-      if (s.t === 'wire') return s.pts.map(([x, y], i) => [`v${i}`, x, y]);
+      const out = [];
+      if (s.t === 'arc') {
+        const g = arcGeom(s, 8);
+        const a = toWorld(g.start[0], g.start[1], s), z = toWorld(g.end[0], g.end[1], s);
+        out.push(['as', a.x, a.y]);
+        if (!g.full) out.push(['ae', z.x, z.y]);
+      }
+      const raw = handlesOfRaw(s);
+      return out.concat(xfOf(s) ? raw.map(([n, x, y]) => { const q = toWorld(x, y, s); return [n, q.x, q.y]; }) : raw);
+    };
+    const handlesOfRaw = s => {
+      if ((s.t === 'wire' || s.t === 'curve') && s.pts) return s.pts.map(([x, y], i) => [`v${i}`, x, y]);
+      if (s.t === 'curve') return [];
       if (LINEAR(s.t)) return [['p1', s.x1, s.y1], ['p2', s.x2, s.y2]];
       const b = bbox(s);
       const xm = b.x + b.w / 2;
@@ -12499,7 +12964,14 @@ const DrawEngine = (() => {
       const x = c.getContext('2d', { willReadFrequently: true });
       x.scale(2, 2);
       shapes.filter(sh => sh.t !== 'flood' && sh !== editing).forEach(sh => paintShape(x, sh));
-      return floodMask(x.getImageData(0, 0, c.width, c.height), c.width, c.height, Math.round(p.x * 2), Math.round(p.y * 2));
+      let img;
+      try { img = x.getImageData(0, 0, c.width, c.height); } catch (err) {
+        // Μερικές εκδόσεις του WebKit «σημαδεύουν» τον καμβά με τα σύμβολα SVG: ξανά χωρίς αυτά.
+        x.clearRect(0, 0, W, H);
+        shapes.filter(sh => sh.t !== 'flood' && sh.t !== 'sci' && sh !== editing).forEach(sh => paintShape(x, sh));
+        img = x.getImageData(0, 0, c.width, c.height);
+      }
+      return floodMask(img, c.width, c.height, Math.round(p.x * 2), Math.round(p.y * 2));
     };
 
     const paint = () => {
@@ -12519,16 +12991,36 @@ const DrawEngine = (() => {
         if (!LINEAR(selected.t)) {
           const b = bbox(selected);
           ctx.setLineDash([5 * k, 4 * k]);
-          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          if (xfOf(selected)) {
+            ctx.beginPath();
+            [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].forEach(([x, y], i) => { const q = toWorld(x, y, selected); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+            ctx.closePath();
+            ctx.stroke();
+          } else {
+            ctx.strokeRect(b.x, b.y, b.w, b.h);
+          }
           ctx.setLineDash([]);
         }
+
         ctx.fillStyle = '#FFFFFF';
-        handlesOf(selected).forEach(([, x, y]) => {
+        handlesOf(selected).filter(([n]) => n !== 'as' && n !== 'ae').forEach(([, x, y]) => {
           ctx.beginPath();
           ctx.rect(x - 4 * k, y - 4 * k, 8 * k, 8 * k);
           ctx.fill();
           ctx.stroke();
         });
+        if (selected.t === 'arc') {
+          // Οι λαβές των άκρων του τόξου (πάνω από τις άλλες): πράσινη η αρχή, πορτοκαλί το τέλος.
+          handlesOf(selected).filter(([n]) => n === 'as' || n === 'ae').forEach(([n, x, y]) => {
+            ctx.beginPath();
+            ctx.arc(x, y, 6 * k, 0, Math.PI * 2);
+            ctx.fillStyle = n === 'as' ? '#16A34A' : '#EA580C';
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5 * k;
+            ctx.stroke();
+          });
+        }
         ctx.restore();
       }
       if (multi.length > 1) {
@@ -12596,11 +13088,18 @@ const DrawEngine = (() => {
       widthSelect.value = String(WIDTHS.includes(lineW) ? lineW : 2);
       dashSelect.value = String(dash);
       sizeSelect.value = String(TEXT_SIZES.includes(textSize) ? textSize : 24);
+      if (s && s.t === 'arc') { if (document.activeElement !== arcInput) arcInput.value = String(Math.round(Math.abs(s.a))); arcModeSelect.value = s.m || 'arc'; }
+      rotCcw.disabled = rotCw.disabled = flipH.disabled = flipV.disabled = copyBtn.disabled = !cur.length;
+      if (window.phSelectionChanged) window.phSelectionChanged();
+      { const texts = cur.filter(m => m.t === 'text');
+        boldBtn.setAttribute('aria-pressed', String(texts.length ? texts.every(m => m.b) : textBold));
+        italicBtn.setAttribute('aria-pressed', String(texts.length ? texts.every(m => m.i) : textItalic)); }
       toolButtons.forEach(([key, b]) => b.setAttribute('aria-pressed', String(key === tool)));
       deleteBtn.disabled = !cur.length;
       dupBtn.disabled = !cur.length;
       frontBtn.disabled = !cur.length;
       backBtn.disabled = !cur.length;
+      forwardBtn.disabled = backwardBtn.disabled = !cur.length;
       groupBtn.disabled = cur.length < 2;
       ungroupBtn.disabled = !cur.some(m => m.g);
       alignBtns.forEach(b => { b.disabled = !cur.length; });
@@ -12608,17 +13107,22 @@ const DrawEngine = (() => {
       undoBtn.disabled = !undoStack.length;
       redoBtn.disabled = !redoStack.length;
       status.textContent = cur.length > 1 ? `${cur.length} σχήματα επιλεγμένα · Ctrl+G ομαδοποίηση, Ctrl+Shift+G αποομαδοποίηση, κουμπιά στοίχισης, σύρσιμο για μετακίνηση ή αλλαγή μεγέθους`
+        : s && s.t === 'curve' ? `Καμπύλη με ${s.pts ? s.pts.length : 2} κόμβους · τράβηξε τους κόμβους για να αλλάξεις την καμπυλότητα· διπλό κλικ στη γραμμή: νέος κόμβος· διπλό κλικ σε κόμβο: αφαίρεση`
+        : s && s.t === 'arc' ? `${SHAPE_NAMES[s.t]} ${Math.round(Math.abs(s.a))}° · τράβηξε το πράσινο ή το πορτοκαλί άκρο πάνω στον κύκλο (κουμπώνει σε 90°, 180°, 270°, 360°· Shift: ανά 15°)· οι γωνιακές λαβές αλλάζουν την ακτίνα`
         : s ? `${SHAPE_NAMES[s.t]} · Delete για διαγραφή, βέλη για μετατόπιση, Ctrl+D για αντίγραφο· Shift+κλικ για πολλαπλή επιλογή`
         : tool === 'select' ? 'Διάλεξε ένα εργαλείο από αριστερά και σύρε στον καμβά. Με το βέλος επιλέγεις και μετακινείς σχήματα· σύρε σε κενό χώρο ή Shift+κλικ για πολλά.'
+          : tool === 'arc' ? 'Πάτα στο κέντρο του κύκλου και σύρε ως την ακτίνα (Shift: αρχή ανά 15°). Μετά τράβηξε τα χρωματιστά άκρα πάνω στον κύκλο: κουμπώνουν σε τεταρτοκύκλιο, ημικύκλιο και πλήρη κύκλο.'
+          : tool === 'curve' ? 'Σύρε από το ένα άκρο της γραμμής στο άλλο. Μετά τράβηξε τον μεσαίο κόμβο (ή όποιον άλλο) για να καμπυλώσει· διπλό κλικ στη γραμμή προσθέτει κόμβους.'
           : tool === 'wire' ? 'Κλικ για να ξεκινήσεις και κλικ σε κάθε γωνία. Διπλό κλικ ή Enter για τέλος· Shift: ελεύθερη γωνία.'
           : tool === 'ruler' || tool === 'protractor' ? 'Σύρε από το ένα άκρο στο άλλο: ο χάρακας τεντώνεται κατά μήκος· στο μοιρογνωμόνιο το κέντρο είναι το πρώτο σημείο και η βάση φτάνει ως το δεύτερο.'
           : CIRCUIT(tool) ? 'Σύρε από το ένα άκρο του στοιχείου στο άλλο (Shift: ελεύθερη γωνία). Το πλέγμα βοηθά στην ευθυγράμμιση.'
-          : tool === 'text' ? 'Κάνε κλικ στον καμβά και γράψε. Enter για τέλος, Shift+Enter για νέα γραμμή.'
+          : tool === 'text' ? 'Κάνε κλικ στον καμβά και γράψε. Enter για τέλος, Shift+Enter για νέα γραμμή. Δείκτης: v_0 ή v_{max} (Ctrl+↓)· εκθέτης: x^2 ή 10^{-3} (Ctrl+↑).'
           : tool === 'fill' ? 'Κάνε κλικ μέσα σε οποιοδήποτε κλειστό σχήμα, ακόμη και από γραμμές που κλείνουν μια περιοχή, για να το γεμίσεις με το χρώμα γεμίσματος.'
             : 'Σύρε στον καμβά για να σχεδιάσεις. Οι ροζ γραμμές δείχνουν ευθυγράμμιση.';
       if (!drag) canvas.style.cursor = tool === 'select' ? 'default' : tool === 'fill' ? 'copy' : tool === 'text' ? 'text' : 'crosshair';
     };
     const redraw = () => { paint(); refreshControls(); };
+    onAssetLoad = () => paint();
 
     const commit = () => {
       const now = snapshot();
@@ -12627,6 +13131,7 @@ const DrawEngine = (() => {
       if (undoStack.length > 100) undoStack.shift();
       redoStack = [];
       last = now;
+      if (window.phNotifyDirty) window.phNotifyDirty(true);
     };
     const restore = json => {
       const keep = current().map(m => shapes.indexOf(m));
@@ -12660,6 +13165,7 @@ const DrawEngine = (() => {
     };
     const setTool = t => {
       finishWire();
+      if (t === 'fill' && !fill) fill = lastFill || '#FACC15';
       tool = t;
       if (t !== 'select') { selected = null; multi = []; }
       if (CIRCUIT(t) && !gridTouched && !snapGrid) { snapGrid = true; gridCheck.checked = true; }
@@ -12796,13 +13302,15 @@ const DrawEngine = (() => {
     };
 
     /** Επεξεργασία κειμένου επάνω στον καμβά, με ένα πλαίσιο κειμένου στη θέση του σχήματος. */
+    let activeArea = null;
     const editText = (s, isNew) => {
       const r = canvas.getBoundingClientRect();
       const k = r.width / W;
       const area = Util.h('textarea', { class: 'draw-text-input', rows: '1', spellcheck: 'false', 'aria-label': 'Κείμενο σχεδίου', maxlength: '300' });
       area.value = s.text;
-      Object.assign(area.style, { left: `${s.x1 * k}px`, top: `${s.y1 * k}px`, fontSize: `${s.size * k}px`, lineHeight: '1.25', color: s.stroke, fontFamily: FONT_FAMILY });
+      Object.assign(area.style, { left: `${s.x1 * k}px`, top: `${s.y1 * k}px`, fontSize: `${s.size * k}px`, lineHeight: '1.25', color: s.stroke, fontFamily: FONT_FAMILY, fontWeight: s.b ? '700' : '400', fontStyle: s.i ? 'italic' : 'normal' });
       editing = s;
+      activeArea = area;
       let done = false;
       const fit = () => {
         area.style.height = 'auto';
@@ -12815,6 +13323,7 @@ const DrawEngine = (() => {
         const text = area.value.replace(/\s+$/, '');
         area.remove();
         editing = null;
+        activeArea = null;
         if (save && text) {
           s.text = text;
           fitText(s);
@@ -12828,11 +13337,23 @@ const DrawEngine = (() => {
       };
       area.addEventListener('input', () => { area.style.width = '1px'; fit(); });
       area.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowDown') { e.preventDefault(); wrapScript(area, '_'); }
+        else if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowUp') { e.preventDefault(); wrapScript(area, '^'); }
+        else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
         else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
         e.stopPropagation();
       });
-      area.addEventListener('blur', () => finish(true));
+      area.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (done || document.activeElement === area) return;
+          if (!document.hasFocus()) {
+            // Την εστίαση την πήρε άλλο παράθυρο (π.χ. η ένδειξη γλώσσας): συνεχίζουμε όταν επιστρέψει.
+            window.addEventListener('focus', () => { if (!done) { area.focus(); } }, { once: true });
+            return;
+          }
+          finish(true);
+        }, 0);
+      });
       stage.append(area);
       fit();
       area.focus();
@@ -12841,6 +13362,31 @@ const DrawEngine = (() => {
     };
     canvas.addEventListener('dblclick', e => {
       if (wire) { finishWire(); return; }
+      {
+        // Καμπύλη: διπλό κλικ σε κόμβο τον αφαιρεί, διπλό κλικ πάνω στη γραμμή προσθέτει κόμβο εκεί.
+        const p = pos(e);
+        const c = selected && selected.t === 'curve' && selected.pts ? selected : null;
+        const h = c ? handleAt(c, p) : null;
+        if (c && h && h[0][0] === 'v') {
+          if (c.pts.length > 2) { c.pts.splice(Number(h[0].slice(1)), 1); syncWire(c); commit(); redraw(); }
+          else Toast.show('Η καμπύλη χρειάζεται τουλάχιστον δύο κόμβους (τα άκρα)', 'info', 1800);
+          return;
+        }
+        const hit = shapeAt(p);
+        if (hit && hit.t === 'curve' && hit.pts) {
+          if (hit.pts.length >= MAX_PTS) return;
+          const pts = curvePoints(hit.pts);
+          let best = 0, bd = Infinity;
+          pts.forEach((q, i) => { if (!i) return; const d = distToSegment(p.x, p.y, pts[i - 1][0], pts[i - 1][1], q[0], q[1]); if (d < bd) { bd = d; best = i - 1; } });
+          const span = hit.pts.length < 3 ? 0 : Math.min(hit.pts.length - 2, Math.floor(best / CURVE_STEPS));
+          hit.pts.splice(span + 1, 0, [p.x, p.y]);
+          syncWire(hit);
+          selectOnly([hit]);
+          commit();
+          redraw();
+          return;
+        }
+      }
       const s = shapeAt(pos(e));
       if (s && s.t === 'text') { selectOnly([s]); editText(s, false); }
     });
@@ -12856,6 +13402,8 @@ const DrawEngine = (() => {
         const a = snapPoint(p, null);
         guides = { x: [], y: [] };
         const s = { t: 'text', x1: a.x, y1: a.y, x2: a.x, y2: a.y, stroke, fill: null, w: 2, d: 0, text: '', size: textSize };
+        if (textBold) s.b = 1;
+        if (textItalic) s.i = 1;
         shapes.push(s);
         selected = s;
         multi = [];
@@ -12951,6 +13499,7 @@ const DrawEngine = (() => {
       }
       const a = snapPoint(p, null);
       const s = { t: tool, x1: a.x, y1: a.y, x2: a.x, y2: a.y, stroke, fill: FILLABLE(tool) ? fill : null, w: lineW, d: dash };
+      if (tool === 'arc') { s.a0 = 0; s.a = arcSweep; s.m = arcMode; }
       shapes.push(s);
       selected = s;
       multi = [];
@@ -13014,7 +13563,17 @@ const DrawEngine = (() => {
         redraw();
         return;
       }
-      if (drag.mode === 'create') {
+      if (drag.mode === 'create' && s.t === 'arc') {
+        // Σαν διαβήτης: κέντρο το πρώτο σημείο, ακτίνα και αρχή του τόξου από το σύρσιμο.
+        const c = drag.anchor;
+        const q = snapPoint(p, s);
+        let r = Math.hypot(q.x - c.x, q.y - c.y);
+        r = Math.min(r, c.x, c.y, W - c.x, H - c.y);
+        let ang = Math.atan2(q.y - c.y, q.x - c.x) * 180 / Math.PI;
+        if (e.shiftKey) ang = Math.round(ang / 15) * 15;
+        s.x1 = c.x - r; s.x2 = c.x + r; s.y1 = c.y - r; s.y2 = c.y + r;
+        s.a0 = ang;
+      } else if (drag.mode === 'create') {
         let q;
         if (COMPONENTS.has(s.t)) {
           q = snapPoint(p, s);
@@ -13038,7 +13597,14 @@ const DrawEngine = (() => {
         drag.list.forEach((m, i) => place(m, drag.origs[i], dx, dy));
       } else {
         const o = drag.orig;
-        if (s.t === 'wire') {
+        if (s.t === 'curve' && o.pts && drag.handle[0] === 'v') {
+          const i = Number(drag.handle.slice(1));
+          const q = snapPoint(p, s);
+          const pts = o.pts.map(v => v.slice());
+          pts[i] = [Util.clamp(q.x, 0, W), Util.clamp(q.y, 0, H)];
+          s.pts = pts;
+          syncWire(s);
+        } else if (s.t === 'wire') {
           const i = Number(drag.handle.slice(1));
           const q = snapPoint(p, s);
           const pts = o.pts.map(v => v.slice());
@@ -13050,6 +13616,22 @@ const DrawEngine = (() => {
           });
           s.pts = pts;
           syncWire(s);
+        } else if (drag.handle === 'as' || drag.handle === 'ae') {
+          // Τράβηγμα ενός άκρου του τόξου πάνω στον κύκλο: το άλλο άκρο μένει. Κουμπώνει σε 90°, 180°, 270°, 360° (Shift: ανά 15°).
+          const l = toLocal(p.x, p.y, o);
+          const b = bbox(o);
+          const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+          const phi = Math.atan2((l.y - cy) / Math.max(b.h / 2, 1e-6), (l.x - cx) / Math.max(b.w / 2, 1e-6)) * 180 / Math.PI;
+          const end = o.a0 + o.a;
+          let sw = drag.handle === 'as' ? end - phi : phi - o.a0;
+          sw += 360 * Math.round((s.a - sw) / 360);
+          if (e.shiftKey) sw = Math.round(sw / 15) * 15;
+          else { const near = Math.round(sw / 90) * 90; if (Math.abs(sw - near) <= 4) sw = near; }
+          sw = Util.clamp(sw, -360, 360);
+          if (Math.abs(sw) < 1) sw = (Math.sign(s.a) || -1) * 1;
+          if (drag.handle === 'as') s.a0 = ((end - sw) % 360 + 360) % 360;
+          s.a = sw;
+          arcSweep = sw;
         } else if (drag.handle === 'p1' || drag.handle === 'p2') {
           const fixed = drag.handle === 'p1' ? { x: o.x2, y: o.y2 } : { x: o.x1, y: o.y1 };
           let q;
@@ -13074,6 +13656,26 @@ const DrawEngine = (() => {
           if (hn.includes('w')) s.x1 = Util.clamp(fx - (s.x2 - s.x1), 0, W);
           if (hn.includes('n')) s.y1 = Util.clamp(fy - (s.y2 - s.y1), 0, H);
           fitText(s);
+        } else if (xfOf(o)) {
+          // Αλλαγή μεγέθους στραμμένου / κατοπτρισμένου σχήματος: στο δικό του σύστημα, χωρίς snap.
+          const b = bbox(o);
+          const q = toLocal(p.x, p.y, o);
+          const hn = drag.handle;
+          const MIN = 4;
+          let l = b.x, tp = b.y, r = b.x + b.w, bt = b.y + b.h;
+          if (hn.includes('w')) l = Math.min(q.x, r - MIN);
+          if (hn.includes('e')) r = Math.max(q.x, l + MIN);
+          if (hn.includes('n')) tp = Math.min(q.y, bt - MIN);
+          if (hn.includes('s')) bt = Math.max(q.y, tp + MIN);
+          if (e.shiftKey && hn.length === 2 && b.w > 0 && b.h > 0) {
+            const k = Math.max((r - l) / b.w, (bt - tp) / b.h);
+            if (hn.includes('w')) l = r - b.w * k; else r = l + b.w * k;
+            if (hn.includes('n')) tp = bt - b.h * k; else bt = tp + b.h * k;
+          }
+          const wc = toWorld((l + r) / 2, (tp + bt) / 2, o);
+          const hw = (r - l) / 2, hh = (bt - tp) / 2;
+          s.x1 = wc.x - hw; s.x2 = wc.x + hw; s.y1 = wc.y - hh; s.y2 = wc.y + hh;
+          guides = { x: [], y: [] };
         } else {
           const b = bbox(o);
           const t = targets(s);
@@ -13089,6 +13691,13 @@ const DrawEngine = (() => {
           if (hn.includes('e')) { const sn = snapAxis([p.x], t.xs); r = Math.max(p.x + sn.d, l + MIN); if (sn.g !== null) gx.push(sn.g); }
           if (hn.includes('n')) { const sn = snapAxis([p.y], t.ys); tp = Math.min(p.y + sn.d, bt - MIN); if (sn.g !== null) gy.push(sn.g); }
           if (hn.includes('s')) { const sn = snapAxis([p.y], t.ys); bt = Math.max(p.y + sn.d, tp + MIN); if (sn.g !== null) gy.push(sn.g); }
+          if (e.shiftKey && hn.length === 2 && b.w > 0 && b.h > 0) {
+            // Shift σε γωνία: ίδια αναλογία πλάτους / ύψους.
+            const k = Math.max((r - l) / b.w, (bt - tp) / b.h);
+            if (hn.includes('w')) l = r - b.w * k; else r = l + b.w * k;
+            if (hn.includes('n')) tp = bt - b.h * k; else bt = tp + b.h * k;
+            gx.length = 0; gy.length = 0;
+          }
           guides = { x: gx, y: gy };
           s.x1 = Util.clamp(l, 0, W); s.x2 = Util.clamp(r, 0, W); s.y1 = Util.clamp(tp, 0, H); s.y2 = Util.clamp(bt, 0, H);
         }
@@ -13119,11 +13728,16 @@ const DrawEngine = (() => {
       const s = drag.shape;
       if (drag.mode === 'create') {
         const b = bbox(s);
-        const tiny = LINEAR(s.t) ? Math.hypot(b.w, b.h) < 3 : b.w < 3 && b.h < 3;
+        const tiny = LINEAR(s.t) || s.t === 'curve' ? Math.hypot(b.w, b.h) < 3 : b.w < 3 && b.h < 3;
         if (tiny) {
           shapes = shapes.filter(x => x !== s);
           selected = null;
         } else {
+          if (s.t === 'curve' && !s.pts) {
+            // Ξεκινά ως ευθεία με έναν κόμβο στη μέση: τράβηξέ τον για να καμπυλώσει.
+            s.pts = [[s.x1, s.y1], [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2], [s.x2, s.y2]];
+            syncWire(s);
+          }
           tool = 'select';
         }
       }
@@ -13141,12 +13755,28 @@ const DrawEngine = (() => {
       b.addEventListener('click', fn);
       return b;
     };
-    const toolButtons = TOOLS.map(([key, iconName, title, hotkey]) => [key, iconBtn(iconName, `${title} (${hotkey})`, () => setTool(key), { 'aria-pressed': 'false' })]);
+    const toolButtons = TOOLS.map(([key, iconName, title, hotkey]) => [key, iconBtn(iconName, hotkey ? `${title} (${hotkey})` : title, () => setTool(key), { 'aria-pressed': 'false' })]);
     const undoBtn = iconBtn('undo', 'Αναίρεση (Ctrl+Z)', undo);
     const redoBtn = iconBtn('redo', 'Επανάληψη (Ctrl+Y)', redo);
     const dupBtn = iconBtn('copy', 'Αντίγραφο του επιλεγμένου σχήματος (Ctrl+D)', duplicate);
-    const frontBtn = iconBtn('arrow-up', 'Μπροστά από τα άλλα σχήματα', () => reorder(true));
-    const backBtn = iconBtn('arrow-down', 'Πίσω από τα άλλα σχήματα', () => reorder(false));
+    /** Ένα βήμα μπροστά (ή πίσω): κάθε επιλεγμένο σχήμα αλλάζει θέση με το επόμενο (ή προηγούμενο) μη επιλεγμένο. */
+    const stepOrder = up => {
+      const cur = current();
+      if (!cur.length) return;
+      const arr = shapes.slice();
+      if (up) {
+        for (let i = arr.length - 2; i >= 0; i--) if (cur.includes(arr[i]) && !cur.includes(arr[i + 1])) [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+      } else {
+        for (let i = 1; i < arr.length; i++) if (cur.includes(arr[i]) && !cur.includes(arr[i - 1])) [arr[i], arr[i - 1]] = [arr[i - 1], arr[i]];
+      }
+      shapes = arr;
+      commit();
+      redraw();
+    };
+    const frontBtn = iconBtn('z-front', 'Μπροστά απ\' όλα (Shift+PageUp)', () => reorder(true));
+    const forwardBtn = iconBtn('z-forward', 'Ένα βήμα μπροστά (PageUp)', () => stepOrder(true));
+    const backwardBtn = iconBtn('z-backward', 'Ένα βήμα πίσω (PageDown)', () => stepOrder(false));
+    const backBtn = iconBtn('z-back', 'Πίσω απ\' όλα (Shift+PageDown)', () => reorder(false));
     const deleteBtn = iconBtn('trash', 'Διαγραφή επιλεγμένου σχήματος (Delete)', remove);
     deleteBtn.classList.add('is-danger');
     const groupBtn = iconBtn('draw-group', 'Ομαδοποίηση επιλεγμένων σχημάτων (Ctrl+G)', group);
@@ -13161,7 +13791,7 @@ const DrawEngine = (() => {
     const swatchRow = (kind, withNone) => {
       const row = Util.h('div', { class: 'draw-swatches' });
       const apply = value => {
-        if (kind === 'stroke') stroke = value; else fill = value;
+        if (kind === 'stroke') stroke = value; else { fill = value; if (value) lastFill = value; }
         const list = current().filter(m => kind === 'stroke' || FILLABLE(m.t));
         if (list.length) {
           list.forEach(m => { if (kind === 'stroke') m.stroke = value; else m.fill = value; });
@@ -13224,22 +13854,207 @@ const DrawEngine = (() => {
       redraw();
     });
 
+    let pasteN = window.phClipboard ? 0 : -1;
+    /** Αντιγραφή των επιλεγμένων σχημάτων (και των γεμισμάτων μέσα στο πλαίσιό τους) στο πρόχειρο του σχεδιαστή. */
+    const copySel = () => {
+      const cur = current().filter(m => m.t !== 'flood');
+      if (!cur.length) { Toast.show('Επίλεξε πρώτα σχήματα για αντιγραφή', 'info', 2000); return false; }
+      const U = unionOf(cur.map(extent));
+      const list = shapes.filter(m => cur.includes(m) || (m.t === 'flood' && m.x1 >= U.x && m.x1 <= U.x + U.w && m.y1 >= U.y && m.y1 <= U.y + U.h));
+      window.phClipboard = JSON.parse(JSON.stringify(list));
+      pasteN = 0;
+      if (window.phSaveClip) window.phSaveClip(window.phClipboard);
+      Toast.show(`Αντιγράφηκε: ${cur.length === 1 ? SHAPE_NAMES[cur[0].t] : cur.length + ' σχήματα'}`, 'info', 1500);
+      return true;
+    };
+    /** Επικόλληση από το πρόχειρο (και από άλλο σχέδιο): λίγο μετατοπισμένα, με νέες ομάδες, επιλεγμένα. */
+    const pasteClip = () => {
+      finishWire();
+      const src = window.phClipboard || window.PH_CLIP;
+      if (!Array.isArray(src) || !src.length) { Toast.show('Το πρόχειρο είναι άδειο: αντίγραψε πρώτα σχήματα (Ctrl+C)', 'info', 2500); return; }
+      const copies = clean({ shapes: src });
+      if (!copies.length) return;
+      if (shapes.length + copies.length > MAX_SHAPES) { Toast.show(`Έως ${MAX_SHAPES} σχήματα σε κάθε σχέδιο`, 'warning'); return; }
+      pasteN += 1;
+      const ids = {};
+      const off = 20 * Math.max(0, pasteN);
+      copies.forEach(c => {
+        if (c.g) c.g = ids[c.g] || (ids[c.g] = `g${Math.random().toString(36).slice(2, 8)}`);
+        place(c, { ...c }, off, off);
+      });
+      const solid = copies.filter(m => m.t !== 'flood');
+      if (solid.length) {
+        const V = unionOf(solid.map(extent));
+        const dx = V.x < 0 ? -V.x : V.x + V.w > W ? W - (V.x + V.w) : 0;
+        const dy = V.y < 0 ? -V.y : V.y + V.h > H ? H - (V.y + V.h) : 0;
+        if (dx || dy) copies.forEach(m => place(m, { ...m }, dx, dy));
+      }
+      setTool('select');
+      shapes.push(...copies);
+      selectOnly(solid);
+      commit();
+      redraw();
+      canvas.focus();
+    };
+    const copyBtn = iconBtn('clip-copy', 'Αντιγραφή (Ctrl+C) — επικόλληση και σε άλλο σχέδιο', () => copySel());
+    const pasteBtn = iconBtn('clip-paste', 'Επικόλληση (Ctrl+V)', () => pasteClip());
+    let textBold = false;
+    let textItalic = false;
+    /** Εναλλαγή έντονων / πλάγιων στα επιλεγμένα κείμενα (ή ρύθμιση για το επόμενο κείμενο). */
+    const toggleText = key => {
+      const list = current().filter(m => m.t === 'text');
+      const on = list.length ? !list.every(m => m[key]) : !(key === 'b' ? textBold : textItalic);
+      if (key === 'b') textBold = on; else textItalic = on;
+      if (list.length) {
+        list.forEach(m => { if (on) m[key] = 1; else delete m[key]; fitText(m); });
+        commit();
+      }
+      redraw();
+    };
+    /** Κουμπιά δείκτη / εκθέτη: δουλεύουν όσο γράφεις κείμενο (δεν παίρνουν την εστίαση από το πλαίσιο). */
+    const scriptBtn = (label, title, mark) => {
+      const b = Util.h('button', { class: 'btn btn-secondary btn-sm draw-btn ph-script', type: 'button', title, 'aria-label': title, text: label });
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => {
+        if (activeArea) wrapScript(activeArea, mark);
+        else Toast.show('Γράψε ή κάνε διπλό κλικ σε κείμενο, επίλεξε τους χαρακτήρες και πάτα το κουμπί (ή γράψε v_0, x^2, v_{max}).', 'info', 5000);
+      });
+      return b;
+    };
+    const subBtn = scriptBtn('x₂', 'Δείκτης (Ctrl+↓ όσο γράφεις· ή γράψε v_0, v_{max})', '_');
+    const supBtn = scriptBtn('x²', 'Εκθέτης (Ctrl+↑ όσο γράφεις· ή γράψε x^2, 10^{-3})', '^');
+    const boldBtn = iconBtn('bold', 'Έντονα (Ctrl+B)', () => toggleText('b'), { 'aria-pressed': 'false' });
+    const italicBtn = iconBtn('italic', 'Πλάγια (Ctrl+I) — χωρίς αυτό το κείμενο είναι όρθιο', () => toggleText('i'), { 'aria-pressed': 'false' });
+    let arcSweep = -90;
+    let arcMode = 'arc';
+    const normRot = r => { r %= 360; if (r > 180) r -= 360; if (r <= -180) r += 360; return Math.abs(r) < 1e-9 ? 0 : r; };
+    /** Αν η επιλογή βγήκε έξω από τον καμβά, ξαναμπαίνει μέσα. */
+    const keepInside = cur => {
+      const V = unionOf(cur.map(extent));
+      const dx = V.x < 0 ? -V.x : V.x + V.w > W ? W - (V.x + V.w) : 0;
+      const dy = V.y < 0 ? -V.y : V.y + V.h > H ? H - (V.y + V.h) : 0;
+      if (dx || dy) cur.forEach(m => place(m, { ...m }, dx, dy));
+    };
+    const pivotOf = cur => {
+      const single = cur.length === 1 ? cur[0] : null;
+      if (single && BOXROT(single.t)) { const b = bbox(single); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
+      const U = unionOf(cur.map(extent));
+      return { x: U.x + U.w / 2, y: U.y + U.h / 2 };
+    };
+    /** Στρέφει την επιλογή κατά `deg` μοίρες (θετικές: δεξιόστροφα), γύρω από το κέντρο της. */
+    const rotateSel = deg => {
+      const cur = current();
+      if (!cur.length || !deg) return;
+      const { x: cx, y: cy } = pivotOf(cur);
+      cur.forEach(m => {
+        if (BOXROT(m.t)) {
+          const b = bbox(m);
+          const c = rotPt(b.x + b.w / 2, b.y + b.h / 2, cx, cy, deg);
+          m.x1 = c.x - b.w / 2; m.y1 = c.y - b.h / 2; m.x2 = c.x + b.w / 2; m.y2 = c.y + b.h / 2;
+          if (m.t === 'text') fitText(m);
+          const r = normRot((m.rot || 0) + deg);
+          if (r) m.rot = r; else delete m.rot;
+        } else {
+          const q1 = rotPt(m.x1, m.y1, cx, cy, deg), q2 = rotPt(m.x2, m.y2, cx, cy, deg);
+          m.x1 = q1.x; m.y1 = q1.y; m.x2 = q2.x; m.y2 = q2.y;
+          if (m.pts) { m.pts = m.pts.map(([x, y]) => { const q = rotPt(x, y, cx, cy, deg); return [q.x, q.y]; }); syncWire(m); }
+        }
+      });
+      keepInside(cur);
+      commit();
+      redraw();
+    };
+    /** Κατοπτρισμός της επιλογής: οριζόντιος ('h', αριστερά ↔ δεξιά) ή κατακόρυφος ('v', πάνω ↔ κάτω). */
+    const flipSel = axis => {
+      const cur = current();
+      if (!cur.length) return;
+      const { x: cx, y: cy } = pivotOf(cur);
+      const R = (x, y) => (axis === 'h' ? [2 * cx - x, y] : [x, 2 * cy - y]);
+      cur.forEach(m => {
+        if (BOXROT(m.t)) {
+          const b = bbox(m);
+          const [nx, ny] = R(b.x + b.w / 2, b.y + b.h / 2);
+          m.x1 = nx - b.w / 2; m.y1 = ny - b.h / 2; m.x2 = nx + b.w / 2; m.y2 = ny + b.h / 2;
+          if (m.t === 'text') { fitText(m); }
+          const r = normRot(-(m.rot || 0));
+          if (r) m.rot = r; else delete m.rot;
+          if (m.t !== 'text') {
+            const key = axis === 'h' ? 'fx' : 'fy';
+            if (m[key]) delete m[key]; else m[key] = 1;
+          }
+        } else if (m.pts) {
+          m.pts = m.pts.map(([x, y]) => R(x, y));
+          syncWire(m);
+        } else {
+          const [ax, ay] = R(m.x1, m.y1), [bx, by] = R(m.x2, m.y2);
+          if (m.t === 'ruler') { m.x1 = bx; m.y1 = by; m.x2 = ax; m.y2 = ay; }
+          else if (m.t === 'protractor') { m.x1 = ax; m.y1 = ay; m.x2 = ax - (bx - ax); m.y2 = ay - (by - ay); }
+          else { m.x1 = ax; m.y1 = ay; m.x2 = bx; m.y2 = by; }
+        }
+      });
+      keepInside(cur);
+      commit();
+      redraw();
+    };
+    const rotInput = Util.h('input', { type: 'number', class: 'input ph-num', value: '15', min: '0', max: '360', step: '1', 'aria-label': 'Μοίρες περιστροφής' });
+    const rotDeg = () => Util.clamp(Number(String(rotInput.value).replace(',', '.')) || 0, 0, 360);
+    const rotCcw = iconBtn('rotate-left', 'Αριστερόστροφη περιστροφή κατά τις μοίρες', () => rotateSel(-rotDeg()));
+    const rotCw = iconBtn('rotate-right', 'Δεξιόστροφη περιστροφή κατά τις μοίρες', () => rotateSel(rotDeg()));
+    const flipH = iconBtn('flip-h2', 'Οριζόντιος κατοπτρισμός (αριστερά ↔ δεξιά)', () => flipSel('h'));
+    const flipV = iconBtn('flip-v2', 'Κατακόρυφος κατοπτρισμός (πάνω ↔ κάτω)', () => flipSel('v'));
+    const arcInput = Util.h('input', { type: 'number', class: 'input ph-num', value: '90', min: '1', max: '360', step: '1', 'aria-label': 'Άνοιγμα τόξου σε μοίρες' });
+    arcInput.addEventListener('change', () => {
+      const v = Util.clamp(Math.round(Number(String(arcInput.value).replace(',', '.')) || 90), 1, 360);
+      arcInput.value = String(v);
+      arcSweep = (Math.sign(arcSweep) || -1) * v;
+      const list = current().filter(m => m.t === 'arc');
+      if (list.length) { list.forEach(m => { m.a = (Math.sign(m.a) || -1) * v; }); commit(); }
+      redraw();
+    });
+    const arcModeSelect = Util.h('select', { class: 'select', 'aria-label': 'Είδος τόξου' }, ARC_MODES.map(([v, label]) => Util.h('option', { value: v, text: label })));
+    arcModeSelect.addEventListener('change', () => {
+      arcMode = arcModeSelect.value;
+      const list = current().filter(m => m.t === 'arc');
+      if (list.length) { list.forEach(m => { m.m = arcMode; }); commit(); }
+      redraw();
+    });
+    [rotInput, arcInput].forEach(el => el.addEventListener('keydown', e => e.stopPropagation()));
+    const addFromLibrary = (t, id) => {
+      if (shapes.length >= MAX_SHAPES) { Toast.show(`Έως ${MAX_SHAPES} σχήματα σε κάθε σχέδιο`, 'warning'); return; }
+      setTool('select');
+      const n = shapes.filter(m => m.t === t).length % 8;  // σύμβολα: τεντώνονται από τις λαβές (Shift: με αναλογία)
+      const sz = t === 'sci' ? 100 : 80;
+      const x = Util.clamp(W / 2 - sz / 2 + n * 16, 0, W - sz);
+      const y = Util.clamp(H / 2 - sz / 2 + n * 16, 0, H - sz);
+      const s = { t, id, x1: x, y1: y, x2: x + sz, y2: y + sz, stroke, fill: t === 'geo' ? fill : null, w: lineW, d: t === 'geo' ? dash : 0 };
+      shapes.push(s);
+      selectOnly([s]);
+      commit();
+      redraw();
+      canvas.focus();
+    };
+    const libraryPanel = buildLibrary(addFromLibrary);
     const root = Util.h('div', { class: 'draw-layout' },
       Util.h('div', { class: 'draw-main' },
         Util.h('div', { class: 'draw-tools', role: 'toolbar', 'aria-label': 'Εργαλεία σχεδίασης' },
           toolButtons.flatMap(([key, b]) => (key === 'wire' ? [Util.h('span', { class: 'draw-tools-sep' }), b] : [b])),
           Util.h('span', { class: 'draw-tools-sep' }), undoBtn, redoBtn, Util.h('span', { class: 'draw-tools-sep' }),
-          dupBtn, frontBtn, backBtn, deleteBtn,
+          dupBtn, copyBtn, pasteBtn, frontBtn, forwardBtn, backwardBtn, backBtn, deleteBtn,
           Util.h('span', { class: 'draw-tools-sep' }), groupBtn, ungroupBtn, Util.h('span'),
           alignBtns, distBtns),
-        stage),
+        stage, libraryPanel),
       status,
       Util.h('div', { class: 'draw-props' },
         Util.h('div', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Χρώμα γραμμής / κειμένου' }), strokeRow),
         fillRow,
         Util.h('label', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Πάχος' }), widthSelect),
         Util.h('label', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Γραμμή' }), dashSelect),
-        Util.h('label', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Μέγεθος κειμένου' }), sizeSelect)),
+        Util.h('div', { class: 'draw-prop', title: 'Περιστροφή του επιλεγμένου σχήματος (ή όλων των επιλεγμένων γύρω από το κοινό τους κέντρο)' }, Util.h('span', { class: 'draw-prop-label', text: 'Περιστροφή' }), rotInput, Util.h('span', { text: '°' }), rotCcw, rotCw),
+        Util.h('div', { class: 'draw-prop', title: 'Κατοπτρισμός της επιλογής' }, Util.h('span', { class: 'draw-prop-label', text: 'Κατοπτρισμός' }), flipH, flipV),
+        Util.h('label', { class: 'draw-prop', title: 'Άνοιγμα του τόξου (360°: πλήρης κύκλος)' }, Util.h('span', { class: 'draw-prop-label', text: 'Τόξο' }), arcInput, Util.h('span', { text: '°' })),
+        Util.h('label', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Είδος' }), arcModeSelect),
+        Util.h('label', { class: 'draw-prop' }, Util.h('span', { class: 'draw-prop-label', text: 'Μέγεθος κειμένου' }), sizeSelect),
+        Util.h('div', { class: 'draw-prop', title: 'Στυλ κειμένου (πλάγια για σύμβολα μεγεθών, όρθια για μονάδες)' }, Util.h('span', { class: 'draw-prop-label', text: 'Στυλ' }), boldBtn, italicBtn, subBtn, supBtn)),
       Util.h('div', { class: 'draw-props' },
         Util.h('label', { class: 'check' }, guidesCheck, 'Οδηγοί snap (κέντρο, άκρες άλλων σχημάτων)',
           Util.tip('Όταν σύρεις ή αλλάζεις μέγεθος, το σχήμα «κολλά» στο κέντρο και στα όρια του καμβά και στις άκρες ή στο κέντρο των άλλων σχημάτων. Οι ροζ γραμμές δείχνουν την ευθυγράμμιση.')),
@@ -13249,16 +14064,29 @@ const DrawEngine = (() => {
           Util.tip('Το τετραγωνισμένο φόντο μπαίνει και στην εικόνα που εισάγεται στο φύλλο, με λευκό φόντο σε όλη την επιφάνεια.')),
         clearBtn));
 
-    root.addEventListener('keydown', e => {
-      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    // Οι συντομεύσεις ισχύουν σε όλο το παράθυρο, εκτός όταν γράφεις σε πεδίο κειμένου ή αριθμού.
+    const onKey = e => {
+      if (!document.body.contains(root)) { document.removeEventListener('keydown', onKey, true); return; }
+      const tg = e.target;
+      const typing = tg && (tg.tagName === 'TEXTAREA' || tg.isContentEditable
+        || (tg.tagName === 'INPUT' && !/^(checkbox|color|radio|button|range)$/.test(tg.type)));
+      if (typing) return;
+      if (tg && tg.tagName === 'SELECT' && !(e.ctrlKey || e.metaKey)) return;
       const mod = e.ctrlKey || e.metaKey;
       const step = e.shiftKey ? 10 : 1;
-      const hot = !mod && !e.altKey && e.target === canvas ? TOOLS.find(t => t[3].toLowerCase() === e.key.toLowerCase()) : null;
+      const hot = !mod && !e.altKey && (e.target === canvas || e.target === document.body) ? TOOLS.find(t => t[3] && t[3].toLowerCase() === e.key.toLowerCase() && !e.shiftKey) : null;
       let handled = true;
       if (wire && (e.key === 'Enter' || e.key === 'Escape')) finishWire();
       else if (mod && e.code === 'KeyZ') { if (e.shiftKey) redo(); else undo(); }
       else if (mod && e.code === 'KeyY') redo();
+      else if (e.key === 'PageUp') { if (e.shiftKey) reorder(true); else stepOrder(true); }
+      else if (e.key === 'PageDown') { if (e.shiftKey) reorder(false); else stepOrder(false); }
+      else if (mod && e.code === 'KeyC') copySel();
+      else if (mod && e.code === 'KeyX') { if (copySel()) remove(); }
+      else if (mod && e.code === 'KeyV') pasteClip();
       else if (mod && e.code === 'KeyD') duplicate();
+      else if (mod && e.code === 'KeyB') toggleText('b');
+      else if (mod && e.code === 'KeyI') toggleText('i');
       else if (mod && e.code === 'KeyG') { if (e.shiftKey) ungroup(); else group(); }
       else if (mod && e.code === 'KeyA') { setTool('select'); selectOnly(shapes.filter(m => m.t !== 'flood')); redraw(); }
       else if (e.key === 'Delete' || e.key === 'Backspace') remove();
@@ -13269,6 +14097,12 @@ const DrawEngine = (() => {
       else if (hot) setTool(hot[0]);
       else handled = false;
       if (handled) { e.preventDefault(); e.stopPropagation(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    // Μετά από αλλαγή σε λίστα ή αριθμητικό πεδίο, η εστίαση γυρίζει στον καμβά (για βέλη, Delete, συντομεύσεις).
+    root.addEventListener('change', e => {
+      const t = e.target;
+      if (t && (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && /^(number|color)$/.test(t.type)))) setTimeout(() => canvas.focus(), 0);
     });
 
     const submit = async () => {
