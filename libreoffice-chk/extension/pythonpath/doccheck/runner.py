@@ -4,7 +4,7 @@
 import datetime
 import traceback
 
-from . import textmap, dates, grammar, links, pagination
+from . import textmap, dates, grammar, links, pagination, ignores
 from .common import SEVERITY_ORDER
 
 
@@ -131,6 +131,13 @@ def run(ctx, doc, settings, which=None, frame=None, today=None):
                 rep.findings += res[0]
                 rep.notes += res[1]
             rep.ran.append("pagination")
+        for f in rep.findings:
+            f.make_keys()
+        hidden = len(rep.findings)
+        rep.findings = ignores.filter_findings(rep.findings, settings)
+        hidden -= len(rep.findings)
+        if hidden:
+            rep.notes.append("Αγνοήθηκαν %d ευρήματα (από «Αγνόηση» ή μόνιμες αγνοήσεις)." % hidden)
         stage("Εντοπισμός σελίδων…", 95, 5)
         assign_pages(doc, rep.findings)
     finally:

@@ -328,6 +328,7 @@ def check(paras, settings, ref, max_findings=1000):
             for sev, msg, details, fixes in results:
                 f = Finding("dates", sev, msg, details=("«%s»\n%s" % (snippet, details)).strip(),
                             rng=p.range(dm.start, dm.end), snippet=snippet)
+                f.context = p.text[max(0, dm.start - 30):dm.end + 30]
                 for kind, value in fixes:
                     if kind == "weekday" and dm.wd_span:
                         orig = p.text[dm.wd_span[0]:dm.wd_span[1]]

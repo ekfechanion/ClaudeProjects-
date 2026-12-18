@@ -33,3 +33,28 @@ def icon(size):
 for s in (16, 26, 42):
     icon(s).save(os.path.join(OUT, "doccheck_%d.png" % s))
 print("ok")
+
+
+def gear(size, color=(70, 80, 95, 255)):
+    """Εικονίδιο γραναζιού (για τις ρυθμίσεις)."""
+    import math
+    S = 8
+    W = size * S
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = cy = W / 2.0
+    r_out, r_in, teeth = W * 0.46, W * 0.34, 8
+    pts = []
+    for i in range(teeth * 4):
+        ang = 2 * math.pi * i / (teeth * 4)
+        r = r_out if (i % 4) in (1, 2) else r_in
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    d.polygon(pts, fill=color)
+    d.ellipse([cx - W * 0.30, cy - W * 0.30, cx + W * 0.30, cy + W * 0.30], fill=color)
+    d.ellipse([cx - W * 0.13, cy - W * 0.13, cx + W * 0.13, cy + W * 0.13], fill=(0, 0, 0, 0))
+    return im.resize((size, size), Image.LANCZOS)
+
+
+for s in (16, 26):
+    gear(s).save(os.path.join(OUT, "gear_%d.png" % s))
+print("gear ok")

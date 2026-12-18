@@ -42,6 +42,7 @@ DEFAULTS = {
         "max_lines": 2,              # «κομμένη» σελίδα: έως τόσες γραμμές
         "empty_pages": True,         # σελίδες με μόνο κενές παραγράφους
     },
+    "ignored": [],                   # μόνιμα αγνοημένα ευρήματα (κλειδιά)
 }
 
 FILE_NAME = "doccheck-settings.json"

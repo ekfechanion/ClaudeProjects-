@@ -14,7 +14,18 @@ import re
 from .common import (Finding, fold, is_greek_char, is_latin_letter, has_greek,
                      strip_accents, match_case)
 
-WORD_RE = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*", re.UNICODE)
+# Αόρατοι χαρακτήρες που μπορεί να υπάρχουν μέσα σε λέξεις: προαιρετικό ενωτικό
+# (soft hyphen, από τον συλλαβισμό), μηδενικού πλάτους κενά/ενωτές.
+INVISIBLE = "\u00ad\u200b\u200c\u200d\u2060\ufeff"
+HYPHENS = "-\u2010\u2011\u00ac"
+WORD_RE = re.compile(r"[^\W\d_]+(?:[%s]+[^\W\d_]+|['’][^\W\d_]+)*" % INVISIBLE, re.UNICODE)
+_INVIS_RE = re.compile("[%s]" % INVISIBLE)
+_HYPH_RE = re.compile(r"[%s](\s*)" % HYPHENS)
+
+
+def clean_word(w):
+    """Αφαιρεί τους αόρατους χαρακτήρες συλλαβισμού από μια λέξη."""
+    return _INVIS_RE.sub("", w)
 URL_RE = re.compile(r"(?:https?://|ftp://|www\.)[^\s<>\"«»]+|[\w.+-]+@[\w-]+\.[\w.-]+", re.I)
 
 # ------------------------------------------------------------------ κανόνες
@@ -178,6 +189,12 @@ def builtin_rules(text, final_n=True):
 
 # ------------------------------------------------------------------ λεξικά LO
 
+def dictionary_list(ctx):
+    """Η λίστα λεξικών χρήστη του LibreOffice (standard.dic, λίστες αγνόησης κ.λπ.)."""
+    return ctx.ServiceManager.createInstanceWithContext(
+        "com.sun.star.linguistic2.DictionaryList", ctx)
+
+
 class SpellHelper(object):
     """Ορθογραφικός έλεγχος με τις υπηρεσίες ορθογραφίας του LibreOffice.
 
@@ -193,7 +210,7 @@ class SpellHelper(object):
         self.lsm = ctx.ServiceManager.createInstanceWithContext(
             "com.sun.star.linguistic2.LinguServiceManager", ctx)
         try:
-            self.dictlist = self.lsm.getDictionaryList()
+            self.dictlist = dictionary_list(ctx)
         except Exception:
             self.dictlist = None
         self.checkers = {}
@@ -265,35 +282,120 @@ def _para_locale(p):
         return None
 
 
-def spell_findings(p, helper, ignore_allcaps, skip_spans):
-    out = []
+def _word_locale(w, para_loc, el):
+    if has_greek(w):
+        return el
+    if para_loc is None or para_loc.Language in ("el", "zxx", ""):
+        return None         # λατινικοί όροι μέσα σε ελληνικό κείμενο: συνήθως ονόματα
+    return para_loc
+
+
+def _spell_item(s, e, word, loc, res, note=""):
+    details = ("Η λέξη δεν βρέθηκε στο λεξικό (%s-%s).%s" % (loc.Language, loc.Country, note)) + \
+        ("\nΠροτάσεις: " + ", ".join(res) if res else "\nΔεν υπάρχουν προτάσεις.")
+    return (s, e, "error", "Ορθογραφία: «%s»" % word, details, res[:4],
+            {"kind": "spell", "word": word, "delete": True})
+
+
+def spell_paragraphs(paras, helper, ignore_allcaps, skip_map):
+    """Ορθογραφικός έλεγχος όλων των παραγράφων. Επιστρέφει {index: [items]}.
+
+    Λαμβάνει υπόψη τον συλλαβισμό: λέξεις με προαιρετικό ενωτικό (soft hyphen)
+    ελέγχονται χωρίς αυτό, και λέξεις χωρισμένες με παύλα στο τέλος γραμμής ή
+    παραγράφου («επι-» / «στήμη») ελέγχονται ενωμένες."""
     el = helper.locale("el", "GR")
-    para_loc = _para_locale(p)
-    for mo in WORD_RE.finditer(p.text):
-        s, e, w = mo.start(), mo.end(), mo.group()
-        if len(w) < 2 or _overlaps(s, e, skip_spans):
-            continue
-        if ignore_allcaps and w.isupper():
-            continue
-        greek = has_greek(w)
-        if greek and any(is_latin_letter(c) for c in w):
-            continue        # καλύπτεται από τον κανόνα ανάμεικτων χαρακτήρων
-        if greek:
-            loc = el
-        else:
-            if para_loc is None or para_loc.Language in ("el", "zxx", ""):
-                continue    # λατινικοί όροι μέσα σε ελληνικό κείμενο: συνήθως ονόματα
-            loc = para_loc
-        if not helper.has_locale(loc):
-            continue
-        res = helper.check(w, loc)
-        if res is None:
-            continue
-        out.append((s, e, "error", "Ορθογραφία: «%s»" % w,
-                    ("Η λέξη δεν βρέθηκε στο λεξικό (%s-%s)." % (loc.Language, loc.Country)) +
-                    ("\nΠροτάσεις: " + ", ".join(res) if res else "\nΔεν υπάρχουν προτάσεις."),
-                    res[:4]))
+    toks = []
+    for p in paras:
+        lst = []
+        for mo in WORD_RE.finditer(p.text):
+            lst.append((mo.start(), mo.end(), mo.group()))
+        toks.append(lst)
+    skip_tok = set()        # (θέση παραγράφου στη λίστα, start)
+    out = {}
+    for i, p in enumerate(paras):
+        para_loc = _para_locale(p)
+        items = out.setdefault(p.index, [])
+        lst = toks[i]
+        for j, (s, e, w) in enumerate(lst):
+            if (i, s) in skip_tok:
+                continue
+            word = clean_word(w)
+            # --- λέξη χωρισμένη με παύλα («επι-στήμη», «επι- στήμη», «επι-» ¶ «στήμη»)
+            hm = _HYPH_RE.match(p.text, e)
+            if hm and len(word) >= 1:
+                nxt = None
+                gap = hm.group(1)
+                after = hm.end()
+                if j + 1 < len(lst) and lst[j + 1][0] == after:
+                    nxt = (i, lst[j + 1])
+                elif after >= len(p.text.rstrip()) and i + 1 < len(paras) and toks[i + 1]:
+                    first = toks[i + 1][0]
+                    if paras[i + 1].text[:first[0]].strip() == "":
+                        nxt = (i + 1, first)
+                        gap = "\n"
+                if nxt is not None and nxt[1][2][:1].islower():
+                    ni, (ns, ne, nw) = nxt
+                    joined = word + clean_word(nw)
+                    loc = _word_locale(joined, para_loc, el)
+                    if loc is not None and helper.has_locale(loc):
+                        res = helper.check(joined, loc)
+                        if res is None:
+                            skip_tok.add((ni, ns))      # σωστή χωρισμένη λέξη
+                            continue
+                        if gap:                         # πραγματικός χωρισμός στο τέλος γραμμής
+                            skip_tok.add((ni, ns))
+                            end = ne if ni == i else e + 1
+                            items.append(_spell_item(
+                                s, end, joined, loc, res,
+                                " Η λέξη είναι χωρισμένη με παύλα και ελέγχθηκε ενωμένη."))
+                            continue
+            if len(word) < 2 or _overlaps(s, e, skip_map.get(p.index, [])):
+                continue
+            if ignore_allcaps and word.isupper():
+                continue
+            if has_greek(word) and any(is_latin_letter(c) for c in word):
+                continue        # καλύπτεται από τον κανόνα ανάμεικτων χαρακτήρων
+            loc = _word_locale(word, para_loc, el)
+            if loc is None or not helper.has_locale(loc):
+                continue
+            res = helper.check(word, loc)
+            if res is None:
+                continue
+            items.append(_spell_item(s, e, word, loc, res))
     return out
+
+
+def add_to_dictionary(ctx, word):
+    """Προσθέτει τη λέξη στο λεξικό χρήστη του LibreOffice (standard.dic).
+    Η λέξη γίνεται αποδεκτή και από τον αυτόματο ορθογραφικό έλεγχο του LibreOffice."""
+    dl = dictionary_list(ctx)
+    dic = None
+    for name in ("standard.dic",):
+        try:
+            dic = dl.getDictionaryByName(name)
+        except Exception:
+            dic = None
+        if dic is not None:
+            break
+    if dic is None:
+        import uno
+        from com.sun.star.lang import Locale
+        ps = ctx.ServiceManager.createInstanceWithContext("com.sun.star.util.PathSubstitution", ctx)
+        url = ps.substituteVariables("$(user)/wordbook/standard.dic", True)
+        dic = dl.createDictionary("standard.dic", Locale("", "", ""),
+                                  uno.Enum("com.sun.star.linguistic2.DictionaryType", "POSITIVE"),
+                                  url)
+        dl.addDictionary(dic)
+    if not dic.isActive():
+        dic.setActive(True)
+    if dic.getEntry(word) is None and not dic.add(word, False, ""):
+        raise RuntimeError("Δεν ήταν δυνατή η προσθήκη της λέξης «%s» στο λεξικό «%s»."
+                           % (word, dic.getName()))
+    try:
+        dic.store()     # XStorable: αποθήκευση άμεσα στον δίσκο
+    except Exception:
+        pass
+    return "Η λέξη «%s» προστέθηκε στο λεξικό χρήστη (%s)." % (word, dic.getName())
 
 
 def _overlaps(s, e, spans):
@@ -440,20 +542,25 @@ def check(ctx, paras, settings, progress=None):
             notes.append("LanguageTool: αδυναμία σύνδεσης (%s)" % e)
     limit = int(g.get("max_findings", 500) or 500)
     n = len(paras)
+    skip_map = {}
+    for p in paras:
+        skip_map[p.index] = [(mo.start(), mo.end()) for mo in URL_RE.finditer(p.text)] + \
+            [(a, b) for (a, b, _u) in p.links]
+    spelled = {}
+    if helper is not None:
+        spelled = spell_paragraphs(paras, helper, g.get("ignore_allcaps", True), skip_map)
     for k, p in enumerate(paras):
         if progress and k % 20 == 0:
             progress(k, n)
         text = p.text
         if not text.strip():
             continue
-        skip = [(mo.start(), mo.end()) for mo in URL_RE.finditer(text)] + \
-               [(a, b) for (a, b, _u) in p.links]
+        skip = skip_map[p.index]
         items = []
         if g.get("builtin_rules", True):
             items += [it for it in builtin_rules(text, g.get("final_n", True))
                       if not _overlaps(it[0], it[1], skip)]
-        if helper is not None:
-            items += spell_findings(p, helper, g.get("ignore_allcaps", True), skip)
+        items += spelled.get(p.index, [])
         if proof is not None:
             loc = _para_locale(p)
             if loc is not None and loc.Language not in ("", "zxx"):
@@ -463,7 +570,9 @@ def check(ctx, paras, settings, progress=None):
                 items += proof.check(text, Locale("el", "GR", ""))
         items += lt.get(p.index, [])
         seen = set()
-        for (s, e, sev, msg, details, reps) in sorted(items, key=lambda x: (x[0], x[1])):
+        for item in sorted(items, key=lambda x: (x[0], x[1])):
+            s, e, sev, msg, details, reps = item[:6]
+            meta = item[6] if len(item) > 6 else {}
             key = (s, e)
             if key in seen:
                 continue
@@ -472,6 +581,10 @@ def check(ctx, paras, settings, progress=None):
             f = Finding("grammar", sev, msg,
                         details=("%s\n\nΑπόσπασμα: «…%s…»" % (details, snippet)).strip(),
                         rng=p.range(s, e), snippet=text[s:e])
+            f.context = snippet
+            f.kind = meta.get("kind")
+            f.word = meta.get("word")
+            f.can_delete = bool(meta.get("delete")) or bool(WORD_RE.fullmatch(text[s:e]))
             for r in reps:
                 shown = r if r.strip() else ("(διαγραφή)" if r == "" else "(κενό)")
                 f.add_replacement("Αντικατάσταση με «%s»" % shown, r)

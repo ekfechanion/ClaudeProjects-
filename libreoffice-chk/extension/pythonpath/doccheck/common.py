@@ -39,6 +39,22 @@ class Finding(object):
         self.child = child        # δευτερεύον εύρημα (πρόταση κάτω από κύριο)
         self.page = None
         self.done = False
+        self.ignored = False
+        self.kind = None          # π.χ. "spell" για ορθογραφικά λάθη
+        self.word = None          # η λέξη (για προσθήκη στο λεξικό)
+        self.context = ""         # κείμενο γύρω από το εύρημα (για «Αγνόηση» εμφάνισης)
+        self.can_delete = False   # επιτρέπεται «Διαγραφή λέξης»
+        self.ikey = None          # κλειδί για «Αγνόηση όλων» / μόνιμη αγνόηση
+        self.okey = None          # κλειδί για «Αγνόηση» μίας εμφάνισης
+
+    def make_keys(self):
+        if self.ikey is None:
+            if self.kind == "spell" and self.word:
+                self.ikey = "spell|" + self.word
+            else:
+                self.ikey = "%s|%s" % (self.category, " ".join(self.message.split()))
+        if self.okey is None:
+            self.okey = "%s|%s" % (self.ikey, self.context or self.snippet or "")
 
     def add_replacement(self, label, text):
         """Προσθέτει ενέργεια αντικατάστασης του κειμένου του εύρους."""
@@ -48,6 +64,24 @@ class Finding(object):
             rng.setString(text)
             return None
         self.actions.append(Action(label, _apply))
+
+
+def delete_range(rng):
+    """Διαγράφει το κείμενο του εύρους μαζί με ένα γειτονικό κενό (ώστε να μη μείνουν
+    διπλά κενά). Επιστρέφει το κείμενο που διαγράφηκε."""
+    text = rng.getText()
+    c = text.createTextCursorByRange(rng)
+    after = text.createTextCursorByRange(rng.getEnd())
+    if after.goRight(1, True) and after.getString() in (" ", "\u00a0"):
+        c.gotoRange(after.getEnd(), True)
+    else:
+        before = text.createTextCursorByRange(rng.getStart())
+        if before.goLeft(1, True) and before.getString() in (" ", "\u00a0"):
+            c = text.createTextCursorByRange(before.getStart())
+            c.gotoRange(rng.getEnd(), True)
+    removed = c.getString()
+    c.setString("")
+    return removed
 
 
 def strip_accents_char(ch):

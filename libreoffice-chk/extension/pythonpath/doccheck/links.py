@@ -25,12 +25,39 @@ class Link(object):
         self.plain = plain
         self.kind = kind
         self.status = None      # (ok: True/False/None, περιγραφή)
+        self.noscheme = False   # υπερσύνδεσμος ιστού χωρίς http(s)://
+
+
+FILE_EXTENSIONS = {"pdf", "odt", "ods", "odp", "odg", "doc", "docx", "xls", "xlsx", "ppt",
+                   "pptx", "txt", "rtf", "htm", "html", "png", "jpg", "jpeg", "gif", "svg",
+                   "zip", "csv", "mp3", "mp4", "py", "xml", "json", "ggb"}
+_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
+_DOMAIN_RE = re.compile(r"^(?:www\.)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,24})"
+                        r"(?::\d+)?(?:[/?#]|$)", re.I)
+
+
+def has_scheme(url):
+    return bool(_SCHEME_RE.match(url.strip()))
+
+
+def looks_like_domain(url):
+    """Αληθές για διευθύνσεις ιστού χωρίς πρωτόκολλο, π.χ. «www.ekfe.gr», «site.gr/σελίδα».
+    Ψευδές για ονόματα αρχείων όπως «αναφορά.pdf»."""
+    u = url.strip()
+    if u.lower().startswith("www."):
+        return True
+    mo = _DOMAIN_RE.match(u)
+    if not mo:
+        return False
+    host = re.split(r"[/?#:]", u, 1)[0]
+    return host.rsplit(".", 1)[-1].lower() not in FILE_EXTENSIONS
 
 
 def normalize_url(url):
+    """Συμπληρώνει «https://» σε διευθύνσεις ιστού που δεν έχουν πρωτόκολλο."""
     u = url.strip()
-    if u.lower().startswith("www."):
-        u = "http://" + u
+    if not has_scheme(u) and looks_like_domain(u):
+        u = "https://" + u
     return u
 
 
@@ -67,19 +94,20 @@ def collect(doc, paras, opts):
 
 # ------------------------------------------------------------------ έλεγχος
 
-def _http_status(url, timeout):
+def _http_status_once(url, timeout):
     import urllib.request
     import urllib.error
 
     def _req(method):
         req = urllib.request.Request(url, method=method, headers={
-            "User-Agent": USER_AGENT, "Accept": "*/*", "Range": "bytes=0-0"})
+            "User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
         return urllib.request.urlopen(req, timeout=timeout)
     try:
         try:
             resp = _req("HEAD")
         except urllib.error.HTTPError as ex:
-            if ex.code in (400, 403, 405, 406, 429, 501):
+            # αρκετοί διακομιστές απαντούν λάθος σε HEAD αλλά σωστά σε GET
+            if ex.code >= 400:
                 resp = _req("GET")
             else:
                 raise
@@ -115,6 +143,27 @@ def _http_status(url, timeout):
         return None, "Λήξη χρόνου αναμονής — ο διακομιστής δεν απάντησε εγκαίρως"
     except Exception as ex:
         return None, "Δεν ελέγχθηκε (%s)" % ex
+
+
+def _is_network_failure(st):
+    return st[0] is not True and (st[1].startswith(NET_PREFIXES) or "πιστοποιητικού" in st[1])
+
+
+def _http_status(url, timeout):
+    """Έλεγχος με εναλλακτική δοκιμή: αν το http:// δεν απαντά, δοκιμάζεται το https://
+    (και για διευθύνσεις χωρίς πρωτόκολλο: πρώτα https://, μετά http://)."""
+    if not has_scheme(url):
+        first = _http_status_once("https://" + url, timeout)
+        if first[0] is True or not _is_network_failure(first):
+            return first
+        second = _http_status_once("http://" + url, timeout)
+        return second if second[0] is True else first
+    st = _http_status_once(url, timeout)
+    if url.lower().startswith("http://") and _is_network_failure(st):
+        alt = _http_status_once("https://" + url[7:], timeout)
+        if alt[0] is True:
+            return True, alt[1] + " — μέσω https (προτείνεται αλλαγή του συνδέσμου σε https://)"
+    return st
 
 
 def _internal_status(doc, target):
@@ -167,13 +216,25 @@ def check_status(doc, links, opts, progress=None):
     for ln in links:
         u = ln.url
         low = u.lower()
-        if low.startswith("#"):
+        if ln.plain and not has_scheme(ln.text):
+            # απλό κείμενο «www.site.gr»: δοκιμή με https:// και μετά με http://
+            if opts.get("check_status", True):
+                web.setdefault(ln.text.strip(), []).append(ln)
+            else:
+                ln.status = (None, "Δεν ελέγχθηκε (ο έλεγχος απόκρισης είναι απενεργοποιημένος)")
+        elif low.startswith("#"):
             ln.status = _internal_status(doc, u[1:]) if opts.get("internal", True) else \
                 (None, "Εσωτερικός σύνδεσμος")
         elif low.startswith("mailto:"):
             ok = re.match(r"^mailto:[^@\s]+@[^@\s]+\.[^@\s]+", u, re.I)
             ln.status = (True if ok else False,
                          "Διεύθυνση ηλεκτρονικού ταχυδρομείου" if ok else "Μη έγκυρη διεύθυνση email")
+        elif not has_scheme(u) and looks_like_domain(u):
+            ln.noscheme = True
+            if opts.get("check_status", True):
+                web.setdefault(u, []).append(ln)
+            else:
+                ln.status = (None, "Δεν ελέγχθηκε (ο έλεγχος απόκρισης είναι απενεργοποιημένος)")
         elif low.startswith("http://") or low.startswith("https://"):
             if opts.get("check_status", True):
                 web.setdefault(u, []).append(ln)
@@ -237,12 +298,25 @@ def make_findings(links, opener):
         if ln.plain:
             details += ("\n\nΗ διεύθυνση είναι γραμμένη ως απλό κείμενο και δεν είναι "
                         "«πατήσιμη». Μπορείτε να τη μετατρέψετε σε υπερσύνδεσμο.")
-        f = Finding("links", sev, msg, details=details, rng=ln.rng, snippet=ln.text, url=ln.url)
+        fixed_url = normalize_url(ln.url)
+        if ln.noscheme:
+            if ok is not False:
+                sev = "info"
+                msg = "Σύνδεσμος χωρίς https://: %s" % ln.url + (
+                    "  «%s»" % label.strip()[:40] if label else "")
+            details += ("\n\nΟ υπερσύνδεσμος δεν ξεκινά με «https://» ή «http://». Ελέγχθηκε ως "
+                        "διεύθυνση ιστού. Για να ανοίγει σωστά από το έγγραφο (Ctrl+κλικ) σε κάθε "
+                        "πρόγραμμα, προτείνεται η μορφή: %s" % fixed_url)
+        f = Finding("links", sev, msg, details=details, rng=ln.rng, snippet=ln.text, url=fixed_url)
+        f.ikey = "links|" + ln.url
+        f.context = "%s|%s" % (ln.text, ln.where)
         if opener is not None and not ln.url.startswith("#"):
-            f.actions.append(Action("Άνοιγμα στον φυλλομετρητή", _opener(opener, ln.url),
+            f.actions.append(Action("Άνοιγμα στον φυλλομετρητή", _opener(opener, fixed_url),
                                     closes=False))
         if ln.plain:
-            f.actions.append(Action("Μετατροπή σε υπερσύνδεσμο", _linker(ln.rng, ln.url)))
+            f.actions.append(Action("Μετατροπή σε υπερσύνδεσμο", _linker(ln.rng, fixed_url)))
+        elif ln.noscheme:
+            f.actions.append(Action("Συμπλήρωση σε «%s»" % fixed_url, _linker(ln.rng, fixed_url)))
         out.append(f)
     return out
 

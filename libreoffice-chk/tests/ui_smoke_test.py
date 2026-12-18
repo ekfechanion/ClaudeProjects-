@@ -29,6 +29,26 @@ def main():
         print("Ενέργειες:", r.d.ctl("actions").getModel().StringItemList)
         r.apply()
         print("Κατάσταση:", r.d.ctl("status").getModel().Label, "|", lst.getItem(0))
+        print("Μετά την εφαρμογή επιλεγμένο:", lst.getSelectedItemPos(), "(αυτόματα στο επόμενο)")
+        n0 = lst.getItemCount()
+        r.step(+1)
+        r.step(-1)
+        pos = lst.getSelectedItemPos()
+        r.ignore(False)
+        print("Αγνόηση: %d -> %d γραμμές, επιλεγμένο %d" % (n0, lst.getItemCount(), pos))
+        assert lst.getItemCount() == n0 - 1
+        spell = [i for i, f in enumerate(r.visible) if f.kind == "spell"]
+        if spell:
+            r._select(spell[0])
+            print("Κουμπί:", r.d.ctl("b_dict").getModel().Label,
+                  "| διαγραφή ενεργή:", r.d.ctl("b_delete").getModel().Enabled)
+        dates = [i for i, f in enumerate(r.visible) if f.category == "dates"]
+        r._select(dates[0])
+        print("Κουμπί:", r.d.ctl("b_dict").getModel().Label,
+              "| διαγραφή ενεργή:", r.d.ctl("b_delete").getModel().Enabled)
+        n1 = lst.getItemCount()
+        r.ignore(True)
+        print("Αγνόηση όλων:", n1, "->", lst.getItemCount(), "|", r.d.ctl("status").getModel().Label)
         r.close()
         doc.close(True)
         print("OK")

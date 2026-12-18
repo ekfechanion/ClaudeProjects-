@@ -8,8 +8,9 @@ import unohelper
 from com.sun.star.awt import XActionListener, XItemListener, XTopWindowListener
 
 from . import settings as S
-from . import runner
-from .common import (CATEGORY_LABELS, SEVERITY_MARK, SEVERITY_ORDER, create, message_box)
+from . import runner, ignores, grammar
+from .common import (CATEGORY_LABELS, SEVERITY_MARK, SEVERITY_ORDER, create, message_box,
+                     delete_range)
 from .links import open_url
 
 _OPEN = []   # κρατά ζωντανά τα μη αποκλειστικά παράθυρα (και τους listeners τους)
@@ -99,6 +100,17 @@ class Dialog(object):
     def create_peer(self, parent):
         toolkit = create(self.ctx, "com.sun.star.awt.Toolkit")
         self.dialog.createPeer(toolkit, parent)
+
+
+def _icon_url(ctx, name):
+    """URL εικονιδίου μέσα στο εγκατεστημένο πρόσθετο (ή "" αν δεν βρεθεί)."""
+    try:
+        pip = ctx.getValueByName(
+            "/singletons/com.sun.star.deployment.PackageInformationProvider")
+        loc = pip.getPackageLocation("org.ekfe.doccheck")
+        return loc + "/icons/" + name if loc else ""
+    except Exception:
+        return ""
 
 
 def _parent_window(doc):
@@ -192,6 +204,23 @@ def settings_dialog(ctx, parent=None, dry_run=False):
         d.add("CheckBox", name, x, y, CW - 8, 10, Label=label, State=1 if st[sec][key] else 0)
 
     d.add("Button", "b_defaults", L, 242, 70, 14, Label="Προεπιλογές")
+
+    def ign_label():
+        n = len(st.get("ignored", [])) + len(ignores.SESSION_ALL) + \
+            len(ignores.SESSION_OCCURRENCES)
+        return "Καθαρισμός αγνοήσεων (%d)" % n
+    d.add("Button", "b_clear_ign", L + 74, 242, 110, 14, Label=ign_label(),
+          HelpText="Ξαναεμφανίζει όσα ευρήματα έχετε αγνοήσει (για τη συνεδρία ή μόνιμα). "
+                   "Οι λέξεις του λεξικού χρήστη δεν επηρεάζονται.")
+
+    def clear_ignores(ev):
+        fresh = S.load(ctx)
+        fresh["ignored"] = []
+        S.save(fresh, ctx)
+        st["ignored"] = []
+        ignores.clear_session()
+        d.ctl("b_clear_ign").getModel().Label = ign_label()
+    d.on_click("b_clear_ign", clear_ignores)
     d.add("Button", "b_cancel", 270, 242, 60, 14, Label="Άκυρο", PushButtonType=2)
     d.add("Button", "b_ok", 334, 242, 60, 14, Label="Αποθήκευση", PushButtonType=1,
           DefaultButton=True)
@@ -241,7 +270,7 @@ class ResultsDialog(object):
         self.which, self.settings = which, settings
         self.visible = []        # ευρήματα που εμφανίζονται στη λίστα
         self.current = None
-        d = self.d = Dialog(ctx, "Έλεγχος εγγράφου — Αποτελέσματα", 430, 300)
+        d = self.d = Dialog(ctx, "Έλεγχος εγγράφου — Αποτελέσματα", 430, 306)
         d.add("FixedText", "summary", 6, 4, 418, 22, MultiLine=True, Label="")
         d.add("FixedText", "lbl_f", 6, 30, 40, 10, Label="Εμφάνιση:")
         d.add("ListBox", "flt_cat", 46, 28, 120, 12, Dropdown=True,
@@ -249,25 +278,50 @@ class ResultsDialog(object):
         d.add("ListBox", "flt_sev", 170, 28, 140, 12, Dropdown=True,
               StringItemList=tuple(l for _, l in SEV_FILTERS), SelectedItems=(0,))
         d.add("FixedText", "count", 316, 30, 108, 10, Label="", Align=2)
-        d.add("ListBox", "lst", 6, 44, 418, 132, StringItemList=())
-        d.add("Edit", "details", 6, 180, 418, 58, MultiLine=True, ReadOnly=True, VScroll=True,
+        d.add("ListBox", "lst", 6, 44, 418, 120, StringItemList=())
+        d.add("Edit", "details", 6, 168, 418, 56, MultiLine=True, ReadOnly=True, VScroll=True,
               Text="")
-        d.add("FixedText", "lbl_act", 6, 244, 44, 10, Label="Διόρθωση:")
-        d.add("ListBox", "actions", 50, 242, 300, 12, Dropdown=True, StringItemList=())
-        d.add("Button", "b_apply", 354, 241, 70, 14, Label="Εφαρμογή", Enabled=False)
-        y = 264
+        # διόρθωση
+        d.add("FixedText", "lbl_act", 6, 231, 44, 10, Label="Διόρθωση:")
+        d.add("ListBox", "actions", 50, 229, 248, 12, Dropdown=True, StringItemList=())
+        d.add("Button", "b_apply", 302, 228, 56, 14, Label="Εφαρμογή", Enabled=False,
+              HelpText="Εφαρμογή της επιλεγμένης διόρθωσης (αναιρείται με Ctrl+Z)")
+        d.add("Button", "b_delete", 362, 228, 62, 14, Label="Διαγραφή λέξης", Enabled=False,
+              HelpText="Διαγράφει ολόκληρη τη λανθασμένη λέξη από το έγγραφο")
+        # αγνόηση και πλοήγηση
+        y = 246
+        d.add("Button", "b_ignore", 6, y, 62, 14, Label="Αγνόηση", Enabled=False,
+              HelpText="Αγνόηση αυτής της εμφάνισης για όσο είναι ανοιχτό το LibreOffice")
+        d.add("Button", "b_ignore_all", 72, y, 70, 14, Label="Αγνόηση όλων", Enabled=False,
+              HelpText="Αγνόηση όλων των ίδιων ευρημάτων για όσο είναι ανοιχτό το LibreOffice")
+        d.add("Button", "b_dict", 146, y, 100, 14, Label="Προσθήκη στο λεξικό", Enabled=False,
+              HelpText="Μόνιμη καταχώριση της λέξης στο λεξικό χρήστη (ισχύει και στο μέλλον)")
+        d.add("Button", "b_prev", 290, y, 66, 14, Label="◀ Προηγούμενο",
+              HelpText="Προηγούμενο εύρημα")
+        d.add("Button", "b_next", 360, y, 64, 14, Label="Επόμενο ▶", HelpText="Επόμενο εύρημα")
+        d.add("FixedLine", "sep", 6, 263, 418, 4)
+        y = 269
         d.add("Button", "b_goto", 6, y, 64, 14, Label="Μετάβαση")
         d.add("Button", "b_open", 74, y, 74, 14, Label="Άνοιγμα συνδέσμου", Enabled=False)
         d.add("Button", "b_open_all", 152, y, 96, 14, Label="Άνοιγμα όλων των συνδέσμων")
         d.add("Button", "b_recheck", 252, y, 56, 14, Label="Επανέλεγχος")
-        d.add("Button", "b_settings", 312, y, 56, 14, Label="Ρυθμίσεις…")
+        gear = _icon_url(ctx, "gear_16.png")
+        d.add("Button", "b_settings", 312, y, 56, 14, Label="Ρυθμίσεις",
+              HelpText="Ρυθμίσεις ελέγχου", **({"ImageURL": gear, "ImagePosition": 0}
+                                                if gear else {}))
         d.add("Button", "b_close", 372, y, 52, 14, Label="Κλείσιμο")
-        d.add("FixedText", "status", 6, 284, 418, 10, Label="")
+        d.add("FixedText", "status", 6, 288, 418, 16, MultiLine=True, Label="")
 
         d.on_click("b_goto", lambda ev: self.goto())
         d.on_click("b_open", lambda ev: self.open_current())
         d.on_click("b_open_all", lambda ev: self.open_all())
         d.on_click("b_apply", lambda ev: self.apply())
+        d.on_click("b_delete", lambda ev: self.delete_word())
+        d.on_click("b_ignore", lambda ev: self.ignore(False))
+        d.on_click("b_ignore_all", lambda ev: self.ignore(True))
+        d.on_click("b_dict", lambda ev: self.remember())
+        d.on_click("b_prev", lambda ev: self.step(-1))
+        d.on_click("b_next", lambda ev: self.step(+1))
         d.on_click("b_recheck", lambda ev: self.recheck())
         d.on_click("b_settings", lambda ev: self.open_settings())
         d.on_click("b_close", lambda ev: self.close())
@@ -320,7 +374,7 @@ class ResultsDialog(object):
             return "        %s %s" % (mark, f.message.strip())
         return "%s %-5s [%s] %s" % (mark, page, CATEGORY_LABELS[f.category], f.message)
 
-    def fill(self):
+    def fill(self, select=None):
         r = self.report
         cat_sel = self.d.ctl("flt_cat").getModel().SelectedItems
         sev_sel = self.d.ctl("flt_sev").getModel().SelectedItems
@@ -329,6 +383,8 @@ class ResultsDialog(object):
         self.visible = []
         parent_ok = True
         for f in self._ordered():
+            if f.ignored:
+                continue
             if cat != "all" and f.category != cat:
                 continue
             if f.child:
@@ -340,7 +396,8 @@ class ResultsDialog(object):
                 self.visible.append(f)
         lst = self.d.ctl("lst")
         _set_list(lst.getModel(), [self._label(f) for f in self.visible])
-        counts = {s: sum(1 for f in r.findings if f.severity == s and not f.child)
+        counts = {s: sum(1 for f in r.findings if f.severity == s and not f.child
+                         and not f.ignored and not f.done)
                   for s in ("error", "warning", "info")}
         summary = "Σφάλματα: %d   Προειδοποιήσεις: %d   Πληροφορίες: %d" % (
             counts["error"], counts["warning"], counts["info"])
@@ -353,11 +410,38 @@ class ResultsDialog(object):
         self.current = None
         self.d.ctl("details").getModel().Text = notes
         _set_list(self.d.ctl("actions").getModel(), ())
-        self.d.ctl("b_apply").getModel().Enabled = False
-        self.d.ctl("b_open").getModel().Enabled = False
+        self._enable(None)
         if not self.visible:
             self.d.ctl("details").getModel().Text = (
                 "Δεν βρέθηκαν προβλήματα. 👍\n\n" + notes).strip()
+        elif select is not None:
+            self._select(min(max(select, 0), len(self.visible) - 1))
+
+    def _enable(self, f):
+        """Ενεργοποίηση κουμπιών ανάλογα με το επιλεγμένο εύρημα."""
+        active = f is not None and not f.done
+        m = lambda n: self.d.ctl(n).getModel()
+        m("b_apply").Enabled = active and bool(f.actions)
+        m("b_delete").Enabled = active and f.can_delete and f.rng is not None
+        m("b_ignore").Enabled = active
+        m("b_ignore_all").Enabled = active
+        m("b_dict").Enabled = active
+        m("b_dict").Label = "Προσθήκη στο λεξικό" if (f is None or f.kind == "spell") \
+            else "Μόνιμη αγνόηση"
+        m("b_dict").HelpText = (
+            "Μόνιμη καταχώριση της λέξης στο λεξικό χρήστη (ισχύει και στο μέλλον)"
+            if (f is None or f.kind == "spell") else
+            "Να μην εμφανίζεται ποτέ ξανά αυτό το εύρημα (αποθηκεύεται στις ρυθμίσεις)")
+        m("b_open").Enabled = f is not None and bool(f.url and not f.url.startswith("#"))
+
+    def _select(self, idx):
+        lst = self.d.ctl("lst")
+        lst.selectItemPos(idx, True)
+        try:
+            lst.makeVisible(idx)
+        except Exception:
+            pass
+        self.on_select()
 
     def on_select(self):
         idx = self.d.ctl("lst").getSelectedItemPos()
@@ -372,8 +456,7 @@ class ResultsDialog(object):
         am = self.d.ctl("actions").getModel()
         _set_list(am, labels)
         _set_sel(am, (0,) if labels else ())
-        self.d.ctl("b_apply").getModel().Enabled = bool(labels) and not f.done
-        self.d.ctl("b_open").getModel().Enabled = bool(f.url and not f.url.startswith("#"))
+        self._enable(f)
         self.set_status("")
         self.goto(focus_doc=False)
 
@@ -406,19 +489,104 @@ class ResultsDialog(object):
         except Exception as ex:
             message_box(self.ctx, self.d.dialog.getPeer(), str(ex), kind="warningbox")
             return
-        if act.closes:
-            f.done = True
-            self.d.ctl("b_apply").getModel().Enabled = False
-            idx = self.d.ctl("lst").getSelectedItemPos()
-            if idx >= 0:
-                lst = self.d.ctl("lst")
-                lst.removeItems(idx, 1)
-                lst.addItem(self._label(f), idx)
-                lst.selectItemPos(idx, True)
         text = msg or "Εφαρμόστηκε: %s" % act.label
         if f.category == "pagination":
             text += "  — Πατήστε «Επανέλεγχος» για νέα μέτρηση σελίδων."
+        if act.closes:
+            self._mark_done(f)
+            self.step(+1)
         self.set_status(text)
+
+    def _mark_done(self, f):
+        f.done = True
+        idx = self.d.ctl("lst").getSelectedItemPos()
+        if 0 <= idx < len(self.visible) and self.visible[idx] is f:
+            lst = self.d.ctl("lst")
+            lst.removeItems(idx, 1)
+            lst.addItem(self._label(f), idx)
+            lst.selectItemPos(idx, True)
+        self._enable(f)
+
+    def step(self, direction):
+        """Μετάβαση στο επόμενο/προηγούμενο εύρημα που δεν έχει διορθωθεί."""
+        if not self.visible:
+            return
+        idx = self.d.ctl("lst").getSelectedItemPos()
+        if idx < 0:
+            idx = -1 if direction > 0 else len(self.visible)
+        i = idx + direction
+        while 0 <= i < len(self.visible):
+            if not self.visible[i].done:
+                self._select(i)
+                return
+            i += direction
+        self.set_status("Δεν υπάρχει %s εύρημα." % ("επόμενο" if direction > 0 else "προηγούμενο"))
+
+    def _hide(self, pred):
+        """Κρύβει τα ευρήματα που ικανοποιούν το pred (και τα δευτερεύοντά τους)."""
+        n = 0
+        hide_children = False
+        for f in self._ordered():
+            if f.child:
+                if hide_children:
+                    f.ignored = True
+                continue
+            hide_children = False
+            if not f.ignored and pred(f):
+                f.ignored = True
+                hide_children = True
+                n += 1
+        return n
+
+    def ignore(self, all_same):
+        f = self.current
+        if f is None:
+            return
+        idx = self.d.ctl("lst").getSelectedItemPos()
+        if all_same:
+            ignores.ignore_all(f)
+            n = self._hide(lambda x: x.ikey == f.ikey)
+            msg = "Αγνοήθηκαν %d ίδια ευρήματα για αυτή τη συνεδρία." % n
+        else:
+            ignores.ignore_once(f)
+            self._hide(lambda x: x is f)
+            msg = "Αγνοήθηκε για αυτή τη συνεδρία."
+        self.fill(select=idx)
+        self.set_status(msg)
+
+    def remember(self):
+        """Προσθήκη στο λεξικό (ορθογραφία) ή μόνιμη αγνόηση (άλλα ευρήματα)."""
+        f = self.current
+        if f is None:
+            return
+        idx = self.d.ctl("lst").getSelectedItemPos()
+        try:
+            if f.kind == "spell" and f.word:
+                msg = grammar.add_to_dictionary(self.ctx, f.word)
+                self._hide(lambda x: x.kind == "spell" and x.word == f.word)
+            else:
+                ignores.ignore_permanently(f, self.ctx)
+                self._hide(lambda x: x.ikey == f.ikey)
+                msg = ("Δεν θα εμφανίζεται ξανά. (Οι μόνιμες αγνοήσεις καθαρίζονται από "
+                       "τις Ρυθμίσεις.)")
+        except Exception as ex:
+            message_box(self.ctx, self.d.dialog.getPeer(), str(ex), kind="warningbox")
+            return
+        self.fill(select=idx)
+        self.set_status(msg)
+
+    def delete_word(self):
+        f = self.current
+        if f is None or f.rng is None or not f.can_delete:
+            return
+        try:
+            removed = delete_range(f.rng)
+        except Exception as ex:
+            message_box(self.ctx, self.d.dialog.getPeer(), str(ex), kind="warningbox")
+            return
+        self._mark_done(f)
+        self.step(+1)
+        self.set_status("Διαγράφηκε: «%s» (αναιρείται με Ctrl+Z)." % removed.strip())
 
     def open_current(self):
         f = self.current
