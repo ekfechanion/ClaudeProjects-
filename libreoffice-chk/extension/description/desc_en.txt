@@ -1,0 +1,3 @@
+Checks a Writer document (Greek-oriented) for spelling/grammar, wrong dates (weekday vs. calendar),
+links (status check and opening in the default browser) and pages that overflow by only 1-2 lines,
+with suggestions to pull the text back. Each check can be enabled or disabled in the settings.

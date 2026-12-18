@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org/2001/registry"
+                    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                    oor:name="Addons" oor:package="org.openoffice.Office">
+  <node oor:name="AddonUI">
+
+    <!-- Μενού «Έλεγχος εγγράφου» στη γραμμή μενού του Writer -->
+    <node oor:name="OfficeMenuBar">
+      <node oor:name="org.ekfe.doccheck.menu" oor:op="replace">
+        <prop oor:name="Title" oor:type="xs:string">
+          <value xml:lang="en-US">Έλεγχος εγγράφου</value>
+          <value xml:lang="el">Έλεγχος εγγράφου</value>
+        </prop>
+        <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+        <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+        <node oor:name="Submenu">
+          <node oor:name="m01" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?all</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">Εκτέλεση όλων των ελέγχων</value>
+              <value xml:lang="el">Εκτέλεση όλων των ελέγχων</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+          <node oor:name="m02" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>private:separator</value></prop>
+          </node>
+          <node oor:name="m03" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?grammar</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">1. Σύνταξη και ορθογραφία</value>
+              <value xml:lang="el">1. Σύνταξη και ορθογραφία</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+          <node oor:name="m04" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?dates</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">2. Ημερομηνίες</value>
+              <value xml:lang="el">2. Ημερομηνίες</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+          <node oor:name="m05" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?links</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">3. Σύνδεσμοι</value>
+              <value xml:lang="el">3. Σύνδεσμοι</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+          <node oor:name="m06" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?pagination</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">4. Σελίδες που «κόβονται»</value>
+              <value xml:lang="el">4. Σελίδες που «κόβονται»</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+          <node oor:name="m07" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>private:separator</value></prop>
+          </node>
+          <node oor:name="m08" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?settings</value></prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en-US">Ρυθμίσεις…</value>
+              <value xml:lang="el">Ρυθμίσεις…</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+            <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+          </node>
+        </node>
+      </node>
+    </node>
+
+    <!-- Κουμπί στη γραμμή εργαλείων -->
+    <node oor:name="OfficeToolBar">
+      <node oor:name="org.ekfe.doccheck.toolbar" oor:op="replace">
+        <node oor:name="t01" oor:op="replace">
+          <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?all</value></prop>
+          <prop oor:name="Title" oor:type="xs:string">
+            <value xml:lang="en-US">Έλεγχος εγγράφου</value>
+            <value xml:lang="el">Έλεγχος εγγράφου</value>
+          </prop>
+          <prop oor:name="Target" oor:type="xs:string"><value>_self</value></prop>
+          <prop oor:name="Context" oor:type="xs:string"><value>com.sun.star.text.TextDocument</value></prop>
+        </node>
+      </node>
+    </node>
+
+    <!-- Εικονίδια -->
+    <node oor:name="Images">
+      <node oor:name="org.ekfe.doccheck.image.all" oor:op="replace">
+        <prop oor:name="URL" oor:type="xs:string"><value>service:org.ekfe.doccheck.Main?all</value></prop>
+        <node oor:name="UserDefinedImages">
+          <prop oor:name="ImageSmallURL" oor:type="xs:string"><value>%origin%/icons/doccheck_16.png</value></prop>
+          <prop oor:name="ImageBigURL" oor:type="xs:string"><value>%origin%/icons/doccheck_26.png</value></prop>
+        </node>
+      </node>
+    </node>
+
+  </node>
+</oor:component-data>
