@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<description xmlns="http://openoffice.org/extensions/description/2006"
+             xmlns:d="http://openoffice.org/extensions/description/2006"
+             xmlns:lo="http://libreoffice.org/extensions/description/2011"
+             xmlns:xlink="http://www.w3.org/1999/xlink">
+  <identifier value="org.ekfe.doccheck"/>
+  <version value="1.0.0"/>
+  <platform value="all"/>
+  <dependencies>
+    <lo:LibreOffice-minimal-version d:name="LibreOffice 7.0" value="7.0"/>
+  </dependencies>
+  <display-name>
+    <name lang="el">Έλεγχος εγγράφου</name>
+    <name lang="en">Document Checker (Greek)</name>
+  </display-name>
+  <icon>
+    <default xlink:href="icons/doccheck_42.png"/>
+  </icon>
+  <extension-description>
+    <src lang="el" xlink:href="description/desc_el.txt"/>
+    <src lang="en" xlink:href="description/desc_en.txt"/>
+  </extension-description>
+</description>
