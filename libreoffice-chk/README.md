@@ -13,7 +13,7 @@
 
 ## Εγκατάσταση
 
-1. Κατεβάστε το [`dist/elegxos-eggrafou.oxt`](dist/elegxos-eggrafou.oxt).
+1. Κατεβάστε το [`dist/libreoffice-chk.oxt`](dist/libreoffice-chk.oxt).
 2. Στο LibreOffice: **Εργαλεία › Διαχείριση επεκτάσεων… › Προσθήκη…** και επιλέξτε το αρχείο
    (ή απλώς κάντε διπλό κλικ στο `.oxt`).
 3. Επανεκκινήστε το LibreOffice.
@@ -121,7 +121,7 @@ extension/                  περιεχόμενο του .oxt
     settings.py             ρυθμίσεις
 tests/                      δοκιμές με headless LibreOffice
 tools/make_icons.py         δημιουργία εικονιδίων
-build.sh                    δημιουργία dist/elegxos-eggrafou.oxt
+build.sh                    δημιουργία dist/libreoffice-chk.oxt
 ```
 
 Δημιουργία πακέτου: `./build.sh`
