@@ -43,6 +43,9 @@ DEFAULTS = {
         "empty_pages": True,         # σελίδες με μόνο κενές παραγράφους
     },
     "ignored": [],                   # μόνιμα αγνοημένα ευρήματα (κλειδιά)
+    "similar_threshold": 75,         # εύρεση όμοιων: ελάχιστη ομοιότητα (%)
+    "replace_history": [],           # εύρεση όμοιων: πρόσφατα κείμενα αντικατάστασης
+    "replacements": {},              # εύρεση όμοιων: λέξη -> αντικατάσταση που χρησιμοποιήθηκε
 }
 
 FILE_NAME = "doccheck-settings.json"
@@ -52,7 +55,8 @@ def _merge(base, over):
     out = copy.deepcopy(base)
     for k, v in (over or {}).items():
         if k in out and isinstance(out[k], dict) and isinstance(v, dict):
-            out[k] = _merge(out[k], v)
+            # ελεύθερα λεξικά (π.χ. "replacements") αντιγράφονται όπως είναι
+            out[k] = _merge(out[k], v) if out[k] else copy.deepcopy(v)
         elif k in out:
             out[k] = v
     return out

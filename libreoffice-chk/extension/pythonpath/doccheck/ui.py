@@ -654,12 +654,21 @@ def main(ctx, arg):
     doc = desktop.getCurrentComponent()
     parent = _parent_window(doc) if doc is not None else None
     arg = (arg or "all").strip()
+    try:
+        from . import similar
+        similar.register_all_open(ctx)      # μενού δεξιού κλικ και σε ήδη ανοιχτά έγγραφα
+    except Exception:
+        pass
     if arg == "settings":
         settings_dialog(ctx, parent)
         return
     if doc is None or not doc.supportsService("com.sun.star.text.TextDocument"):
         message_box(ctx, parent, "Ο έλεγχος λειτουργεί σε έγγραφα κειμένου (Writer).",
                     kind="warningbox")
+        return
+    if arg == "similar":
+        from . import similar
+        similar.open_dialog(ctx, doc)
         return
     st = S.load(ctx)
     which = COMMANDS.get(arg)
