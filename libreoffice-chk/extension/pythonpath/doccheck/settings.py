@@ -46,6 +46,11 @@ DEFAULTS = {
     "similar_threshold": 75,         # εύρεση όμοιων: ελάχιστη ομοιότητα (%)
     "replace_history": [],           # εύρεση όμοιων: πρόσφατα κείμενα αντικατάστασης
     "replacements": {},              # εύρεση όμοιων: λέξη -> αντικατάσταση που χρησιμοποιήθηκε
+    "formatting": {                  # αυτόματη μορφοποίηση: τι ομοιομορφοποιείται
+        "body": True, "heading": True, "list": True, "caption": True, "image": True,
+        "table": True, "short": True, "empty": False,
+        "font": True, "align": True, "indent": True, "spacing": True,
+    },
 }
 
 FILE_NAME = "doccheck-settings.json"

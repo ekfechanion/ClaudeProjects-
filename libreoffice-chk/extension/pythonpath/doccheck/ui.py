@@ -670,6 +670,10 @@ def main(ctx, arg):
         from . import similar
         similar.open_dialog(ctx, doc)
         return
+    if arg == "format":
+        from . import formatting
+        formatting.open_dialog(ctx, doc)
+        return
     st = S.load(ctx)
     which = COMMANDS.get(arg)
     if which is None and not any(st["checks"].values()):
